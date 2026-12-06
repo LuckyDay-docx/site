@@ -9,7 +9,7 @@ const {profile,clinic}=Astro.props;
   <p>Отзывы о филиале: {profile.reviews.branch}. Оценки и комментарии публикует Яндекс; они не влияют на порядок по цене.</p>
   <div class="review-actions">
     <button class="button secondary review-load" type="button" aria-controls="yandex-review-frame" aria-expanded="false" data-review-id={profile.reviews.id} data-clinic-label={clinic} hidden>Показать отзывы здесь</button>
-    <a class="text-link" href={yandexReviews(profile)} rel="noopener noreferrer">Все отзывы на Яндекс Картах</a>
+    <a class="text-link" href={yandexReviews(profile)} rel="nofollow noopener noreferrer">Все отзывы на Яндекс Картах</a>
   </div>
   <div id="yandex-review-frame" class="review-frame" data-review-frame hidden></div>
 </section>

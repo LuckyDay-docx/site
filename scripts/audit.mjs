@@ -76,6 +76,7 @@ for (const file of pages) {
     if(a.srcset || a.ping || a['data-url']) errors.push(page+': unsupported URL attribute');
     for(const k of ['href','src','action','poster']) {
       const val=a[k]; if(val===undefined) continue;
+      if(n.tagName==='a'&&k==='href'&&(reviewSources.includes(val)||allowedReviews===val)&&!a.rel?.split(/\s+/).includes('nofollow')) errors.push(page+': missing nofollow on review link');
       if(n.tagName==='a'&&k==='href'&&(val===official || reviewSources.includes(val) || (allowedReviews&&val===allowedReviews) || release.public && val==='mailto:'+release.email)) continue;
       let url;
       try{url=new URL(val,new URL(page,base));}catch{errors.push(page+': malformed '+val);continue;}
