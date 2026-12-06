@@ -1,0 +1,28 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageIntro from '../../../components/PageIntro.astro';
+import PriceTable from '../../../components/PriceTable.astro';
+import PriceFacts from '../../../components/PriceFacts.astro';
+import ComparisonLinks from '../../../components/ComparisonLinks.astro';
+import Faq from '../../../components/Faq.astro';
+import {pricesFaq} from '../../../data/faq';
+import {tariffStats,checked,checkedLabel,clinicDisclosure} from '../../../data/directory';
+---
+<Base>
+<PageIntro title="Цены на приём невролога в Саратове" lead={`По открытым прайсам на ${checkedLabel}: первичный приём с учётом акций стоит ${tariffStats.first.range}, повторный — ${tariffStats.follow.range}. Это диапазон по нашей выборке, не по всем клиникам города.`}/>
+<div class="wrap browse-layout">
+  <div>
+    <PriceTable/>
+    <p class="fine under-table">Откройте «Условия и источник» у клиники для уточнений. Акции помечены. Переключите «Первичный: без акций», чтобы видеть и сравнивать только обычные цены.</p>
+    <p class="fine under-table">{clinicDisclosure} <a href="/redakciya/">О редакции</a></p>
+  </div>
+  <aside class="side" aria-label="Данные о тарифах">
+    <section class="side-section"><p class="eyebrow">Без акций</p><p class="side-line">Первичный приём: {tariffStats.base.range}</p><p class="fine">Повторных тарифов: {tariffStats.follow.count}</p></section>
+    <section class="side-section"><p class="side-line">Сверено <time datetime={checked}>{checkedLabel}</time></p><a href="/metodika/">Как сравниваем</a></section>
+  </aside>
+  <div class="faq-slot"><p><a href="/saratov/servis/">Сервис клиник по отзывам пациентов</a></p><PriceFacts/><ComparisonLinks/><Faq items={pricesFaq}/></div>
+</div>
+</Base>
+
+
+

@@ -1,0 +1,10 @@
+---
+import { comparisons, comparisonPath } from '../data/comparisons';
+interface Props { exclude?:string }
+const items=comparisons.filter(item=>item.slug!==Astro.props.exclude);
+---
+{items.length>0&&<section class="comparison-links" aria-labelledby="comparison-links-title">
+  <h2 id="comparison-links-title">Другие сравнения в Саратове</h2>
+  <ul>{items.map(item=><li><a href={comparisonPath(item.slug)}>{item.label} — сравнение цен</a></li>)}</ul>
+</section>}
+

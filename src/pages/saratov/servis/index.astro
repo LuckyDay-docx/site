@@ -1,0 +1,44 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageIntro from '../../../components/PageIntro.astro';
+import ServiceReviewResult from '../../../components/ServiceReviewResult.astro';
+import {serviceBranches,servicePeriod,minimumServiceReviews,formatServiceScore} from '../../../data/service-reviews';
+import { clinicProfilePath } from '../../../data/profiles';
+import release from '../../../../release.json';
+import {serviceScore} from '../../../data/service-review-score.mjs';
+const example=serviceScore([...Array(15).fill({sentiment:'positive'}),...Array(2).fill({sentiment:'mixed'}),...Array(3).fill({sentiment:'negative'})],20);
+---
+<Base section="/saratov/">
+  <PageIntro title="Сервис клиник Саратова по отзывам" lead="Отдельная оценка записи и обслуживания. Она не показывает результат лечения и не влияет на рейтинг цен."/>
+  <div class="wrap browse-layout">
+    <section class="service-main" aria-labelledby="service-results">
+      <h2 id="service-results">Оценки филиалов</h2>
+      <p>Период: <time datetime={servicePeriod.from}>{servicePeriod.fromLabel}</time> — <time datetime={servicePeriod.to}>{servicePeriod.toLabel}</time>. Балл появляется после проверки обеих площадок, если набралось не менее {minimumServiceReviews} уникальных отзывов о сервисе.</p>
+      <div class="comparison service-list">
+        {serviceBranches.map(branch=><article class="service-row">
+          <div><h3><a href={clinicProfilePath(branch.id)+'#service-review'}>{branch.name}</a></h3><p class="fine">{branch.address}</p></div>
+          <ServiceReviewResult branch={branch} showSources/>
+        </article>)}
+      </div>
+      {!release.public&&<aside class="notice service-example" aria-label="Пример расчёта">
+        <h2>Пример расчёта — не данные клиники</h2>
+        <p><strong>{formatServiceScore(example.score!)} из 10</strong> — из 20 отзывов о сервисе 15 положительных, 2 смешанных и 3 отрицательных. Смешанный отзыв даёт половину балла положительного.</p>
+      </aside>}
+    </section>
+    <aside class="side" aria-label="О сравнении">
+      <section class="side-section"><h2 class="side-line">Что учитываем</h2><p class="fine">Запись, общение с администраторами, ожидание, перенос или отмену визита и соответствие озвученной цены.</p><a href="/metodika/#service-reviews">Как считаем оценку</a></section>
+      <section class="side-section"><a href="/saratov/#price-heading">Сравнить цены на приём</a></section>
+    </aside>
+  </div>
+</Base>
+<style>
+.service-main{min-width:0}
+.service-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem 1rem;padding:1rem}
+.service-row+.service-row{border-top:1px solid var(--line)}
+.service-row h3,.service-row p{margin:0}
+.service-example{margin:1rem 0;padding:1rem;border:1px dashed var(--line)}
+.service-example h2{font-size:1.05rem}
+.service-example p{margin-bottom:0}
+@media(max-width:620px){.service-row{grid-template-columns:1fr}}
+</style>
+

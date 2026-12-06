@@ -1,0 +1,25 @@
+---
+import { ListOrdered } from '@lucide/astro';
+import { sortedClinics, selectedPrice, isShownPromo, checked, checkedLabel, rub } from '../data/directory';
+import { rankPrices } from '../data/price-order';
+import { clinicPath } from '../data/profiles';
+const criteria = [{key:'first',title:'Первичный приём с акциями'},{key:'follow',title:'Повторный приём'}] as const;
+function rank(key:'first'|'follow'){
+  const result=rankPrices(sortedClinics,c=>c.name,c=>selectedPrice(c,key));
+  return {count:result.count,rows:result.rows.filter(x=>x.position<=3).map(x=>({...x,c:x.row}))};
+}
+---
+<section class="best-prices" aria-labelledby="best-prices">
+  <h2 id="best-prices"><ListOrdered size={21} aria-hidden="true"/> Лучшие цены в подборке</h2>
+  <p class="fine">Три самых низких уровня цены по каждому виду приёма на <time datetime={checked}>{checkedLabel}</time>. Одинаковая цена — одно место. Акции помечены; оценки и отзывы не влияют на порядок.</p>
+  <div class="best-grid">
+    {criteria.map(({key,title})=>{const result=rank(key);return <div class="comparison mini-ranking"><table>
+      <caption>{title}<span>В сравнении: {result.count}</span></caption>
+      <thead><tr><th scope="col">Место</th><th scope="col">Клиника</th><th scope="col">Тариф</th></tr></thead>
+      <tbody>{result.rows.map(({c,price,position})=><tr data-rank-key={key} data-ranked-clinic={c.id}>
+        <td>{position}</td><th scope="row"><a href={clinicPath(c.id)}>{c.name}</a></th><td class="money">{rub(price)}{key==='first' && isShownPromo(c) && <span class="promo-label">Акция</span>}</td>
+      </tr>)}</tbody>
+    </table></div>;})}
+  </div>
+</section>
+

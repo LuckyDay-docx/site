@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import PriceTable from '../../components/PriceTable.astro';
+import BestPrices from '../../components/BestPrices.astro';
+import PriceFacts from '../../components/PriceFacts.astro';
+import ComparisonLinks from '../../components/ComparisonLinks.astro';
+import Faq from '../../components/Faq.astro';
+import { cityFaq } from '../../data/faq';
+import { checked, checkedLabel, sortedClinics, tariffStats, clinicDisclosure } from '../../data/directory';
+import { CalendarDays } from '@lucide/astro';
+const schema={'@type':'ItemList',name:'Клиники неврологии в Саратове',itemListOrder:'https://schema.org/ItemListOrderUnordered',numberOfItems:sortedClinics.length,itemListElement:sortedClinics.map(c=>({'@type':'MedicalClinic',name:c.name,address:{'@type':'PostalAddress',addressLocality:'Саратов',...(!(c.address.includes(';')||c.address.startsWith('несколько'))?{streetAddress:c.address}:{})}}))};
+---
+<Base schema={schema}>
+  <PageIntro title="Клиники неврологии в Саратове" lead={`Сравните ${sortedClinics.length} клиник с платным приёмом невролога в Саратове. В таблице — адреса и цены, в карточках клиник — врачи и условия приёма.`}/>
+  <div class="wrap browse-layout">
+    <section aria-labelledby="price-heading">
+      <PriceTable/>
+      <p class="fine under-table">По умолчанию сначала дешевле: учитываем опубликованные акции и отмечаем их. Чтобы сравнить обычные тарифы, выберите «Первичный: без акций».</p>
+      <p class="fine under-table">{clinicDisclosure} <a href="/redakciya/">О редакции</a></p>
+    </section>
+    <aside class="side" aria-label="О сравнении">
+      <section class="side-section"><p class="eyebrow">Первичный приём с акциями</p><p class="range">{tariffStats.first.range}</p><p class="fine">Из {tariffStats.first.count} опубликованных цен.</p></section>
+      <section class="side-section"><p class="side-line"><CalendarDays size={18} aria-hidden="true"/><time datetime={checked}>{checkedLabel}</time></p><p class="fine">Дата просмотра прайсов.</p><a href="/metodika/">Как сравниваем</a></section>
+      
+    </aside>
+    <div class="faq-slot"><p><a href="/saratov/servis/">Сервис клиник по отзывам пациентов</a></p><PriceFacts/><ComparisonLinks/><BestPrices/><Faq items={cityFaq}/></div>
+  </div>
+</Base>
+
+
+

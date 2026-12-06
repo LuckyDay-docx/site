@@ -1,0 +1,53 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { Stethoscope } from '@lucide/astro';
+import PageIntro from '../../../components/PageIntro.astro';
+import {clinics,doctors,getClinic,checked,checkedLabel} from '../../../data/directory';
+import { clinicPath, clinicProfilePath } from '../../../data/profiles';
+const schema = {'@type':'ItemList',name:'Неврологи в Саратове',itemListOrder:'https://schema.org/ItemListOrderUnordered',itemListElement:doctors.map(d=>({'@type':'Person',name:d.name,jobTitle:'Врач-невролог'}))};
+---
+<Base schema={schema}>
+<PageIntro title="Неврологи Саратова" lead="Ищите по фамилии или клинике. Список по алфавиту, без оценок и мест."/>
+<section class="wrap content-top" data-catalog>
+  <div class="filters" data-controls hidden>
+    <label>Имя или фамилия<input type="search" data-search placeholder="Например, Лаврухина"/></label>
+    <label>Клиника<select data-clinic><option value="">Все клиники</option>{clinics.filter(c=>doctors.some(d=>d.clinic===c.id)).map(c=><option value={c.id}>{c.name}</option>)}</select></label>
+    <button class="button secondary" type="button" data-reset>Сбросить</button>
+  </div>
+  <p aria-live="polite" class="fine" data-count>В подборке: {doctors.length}. Сверено <time datetime={checked}>{checkedLabel}</time>.</p>
+  <div class="grid thirds cards" data-results>
+  {doctors.map(d=>{const c=getClinic(d.clinic); return <article class="card doctor" data-doctor data-name={d.name} data-clinic-id={c.id}>
+    <p class="kicker"><Stethoscope size={16} aria-hidden="true"/>Врач-невролог</p><h2>{d.name}</h2><p class="clinic-name">{clinicPath(c.id)===clinicProfilePath(c.id)?<a href={clinicPath(c.id)}>{c.name}</a>:c.name}</p><p>{d.address || 'Филиал не подтверждён'}</p><a class="text-link" href={'/saratov/#'+c.id}>Прайс клиники</a>
+  </article>;})}
+  </div>
+  <p class="notice" data-empty hidden>Не нашли совпадений. Проверьте написание фамилии или сбросьте фильтр.</p>
+  <p class="notice">В каталоге только часть неврологов города. Цена в прайсе клиники не означает, что именно этот врач принимает по ней.</p>
+</section>
+</Base>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-catalog]');
+  if (root) {
+    const search = root.querySelector<HTMLInputElement>('[data-search]')!;
+    const clinic = root.querySelector<HTMLSelectElement>('[data-clinic]')!;
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-doctor]')];
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    const normalize = (value:string) => value.toLocaleLowerCase('ru').replaceAll('ё','е').trim();
+    const update = () => {
+      const q = normalize(search.value).split(/\s+/).filter(Boolean);
+      let visible = 0;
+      for (const card of cards) {
+        card.hidden = !q.every(word=>normalize(card.dataset.name || '').includes(word)) || (!!clinic.value && card.dataset.clinicId !== clinic.value);
+        if (!card.hidden) visible++;
+      }
+      count.textContent = 'Показано врачей: ' + visible + ' из ' + cards.length;
+      empty.hidden = visible !== 0;
+    };
+    root.querySelector<HTMLElement>('[data-controls]')!.hidden = false;
+    search.addEventListener('input',update); clinic.addEventListener('change',update);
+    root.querySelector('[data-reset]')!.addEventListener('click',()=>{search.value='';clinic.value='';update();search.focus();});
+  }
+</script>
+
+
+

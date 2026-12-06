@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import {guides} from '../../data/guides';
+export function getStaticPaths(){ return guides.map(g=>({params:{slug:g.slug},props:{guide:g}})); }
+const {guide} = Astro.props;
+---
+<Base section="/spravochnik/">
+<PageIntro title={guide.title} lead={guide.description} tag="Справочник пациента"/>
+<article class="wrap prose content-top">
+  {guide.sections.map(([head,body])=><section><h2>{head}</h2><p>{body}</p></section>)}
+  {guide.slug==='kak-proverit-licenziyu' && <p><a href="https://roszdravnadzor.gov.ru/services/licenses/registry">Единый реестр лицензий Росздравнадзора</a></p>}
+  <p><a href="/saratov/#price-heading">Сравнить цены</a> · <a href="/spravochnik/">Все инструкции</a></p>
+</article>
+</Base>
+
+

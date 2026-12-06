@@ -1,0 +1,28 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageIntro from '../../../components/PageIntro.astro';
+import ServiceComparison from '../../../components/ServiceComparison.astro';
+import ComparisonLinks from '../../../components/ComparisonLinks.astro';
+import Faq from '../../../components/Faq.astro';
+import { comparisons, type Comparison } from '../../../data/comparisons';
+
+export function getStaticPaths(){
+  return comparisons.map(comparison=>({params:{slug:comparison.slug},props:{comparison}}));
+}
+interface Props { comparison:Comparison }
+const { comparison }=Astro.props;
+const schema={'@type':'ItemList',name:comparison.title,itemListOrder:'https://schema.org/ItemListOrderUnordered',numberOfItems:comparison.rows.length,itemListElement:comparison.rows.map(row=>({'@type':'MedicalClinic',name:row.name,address:{'@type':'PostalAddress',addressLocality:'Саратов',...(!row.address.includes(';')?{streetAddress:row.address}:{})}}))};
+---
+<Base schema={schema}>
+  <PageIntro title={comparison.label+' в Саратове'} lead={comparison.scope} tag={comparison.category}/>
+  <div class="wrap browse-layout">
+    <div class="service-main"><ServiceComparison comparison={comparison}/></div>
+    <aside class="side" aria-label="О сравнении">
+      <section class="side-section"><h2 class="side-line">Как читать цены</h2><p class="fine">Сравниваем опубликованные тарифы по одной и той же услуге. Выборка не охватывает все клиники города.</p><a href="/metodika/">О методике</a></section>
+      <section class="side-section"><p class="fine">Проект создаётся для продвижения сети «Блокада Боли». Для всех участников одинаковые правила отбора цен и сортировки. <a href="/redakciya/">О редакции</a></p><a href="/saratov/#price-heading">Цены на приём невролога</a></section>
+    </aside>
+    <div class="faq-slot"><ComparisonLinks exclude={comparison.slug}/>{comparison.faq?.length&&<Faq items={comparison.faq}/>}</div>
+  </div>
+</Base>
+<style>.service-main{min-width:0}</style>
+

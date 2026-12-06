@@ -1,0 +1,81 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageIntro from '../../../components/PageIntro.astro';
+import ServiceReviewResult from '../../../components/ServiceReviewResult.astro';
+import {serviceBranches} from '../../../data/service-reviews';
+import YandexReviews from '../../../components/YandexReviews.astro';
+import { clinicProfiles, type Profile } from '../../../data/profiles';
+import { checked, checkedLabel, clinicDisclosure, doctors, getClinic, rub } from '../../../data/directory';
+import { MapPin, Stethoscope, Building2 } from '@lucide/astro';
+export function getStaticPaths(){ return clinicProfiles.map(profile=>({params:{id:profile.id},props:{profile}})); }
+interface Props { profile:Profile }
+const {profile}=Astro.props;
+const clinic=getClinic(profile.id);
+const serviceBranch=serviceBranches.find(b=>b.id===profile.id);
+const people=doctors.filter(d=>d.clinic===profile.id);
+const schema={'@type':'MedicalClinic',name:clinic.name,legalName:profile.legal,address:profile.branches.map(b=>({'@type':'PostalAddress',addressLocality:'Саратов',streetAddress:b.address}))};
+const priceRows=[
+  {label:'Первичный приём невролога',price:clinic.firstPromo?.price??clinic.first,note:clinic.firstPromo?( 'Акция. '+clinic.firstPromo.terms):clinic.first===null?'Базовый тариф не указан.':'Базовый очный приём.'},
+  {label:'Повторный приём невролога',price:clinic.follow,note:clinic.follow===null?'Базовый тариф не указан.':'Базовый очный приём.'},
+  ...profile.services
+];
+---
+<Base schema={schema} section="/saratov/">
+  <PageIntro title={`«${clinic.name}» — клиника в Саратове`} lead={profile.intro}/>
+  <div class="wrap browse-layout profile-layout">
+    <div class="profile-main">
+      <nav class="profile-nav" aria-label="Разделы карточки">
+        <a href="#about">О клинике</a><a href="#directions">Направления</a><a href="#price">Услуги и цены</a><a href="#doctors">Врачи</a><a href="#reviews">Отзывы</a>
+      </nav>
+      <section class="profile-section" id="about">
+        <h2>О клинике</h2>
+        <dl class="profile-facts">
+          <div><dt>Организация</dt><dd>{profile.legal}</dd></div>
+          {profile.license && <div><dt>Номер лицензии по данным клиники</dt><dd>{profile.license}</dd></div>}
+          {profile.branches.map(b=><div><dt>Филиал в Саратове</dt><dd>{b.address}{b.hours&&<span class="address">{b.hours}</span>}</dd></div>)}
+        </dl>
+        {profile.id==='blokada-boli' && <p class="notice">{clinicDisclosure} <a href="/redakciya/">О редакции</a></p>}
+      </section>
+      <section class="profile-section" id="directions"><h2>Профильные направления</h2>
+        <dl class="profile-list">{profile.profiles.map(p=><div><dt>{p.label}</dt><dd>{p.text}</dd></div>)}</dl>
+      </section>
+      <section class="profile-section" id="price">
+        <h2>Услуги и цены</h2>
+        <p class="fine">По открытому прайсу на <time datetime={checked}>{checkedLabel}</time>. Подборка услуг не заменяет полный прайс.</p>
+        <div class="comparison profile-tariffs"><table>
+          <caption class="sr-only">Цены и условия услуг клиники</caption>
+          <thead><tr><th scope="col">Услуга</th><th scope="col">Цена</th></tr></thead>
+          <tbody>{priceRows.map(p=><tr><th scope="row">{p.label}<span class="address">{p.note}</span></th><td class:list={['money',{'unknown':p.price===null}]}>{rub(p.price)}</td></tr>)}</tbody>
+        </table></div>
+        <p><a href={`/saratov/#${clinic.id}`}>Строка в таблице сравнения</a></p>
+      </section>
+      <section class="profile-section" id="doctors">
+        <h2>Врачи</h2><p class="fine">Неврологи из нашего каталога. Это не полный список клиники.</p>
+        {people.length>0?<div class="doctor-grid">{people.map(d=><article class="doctor-card" id={`vrach-${d.id}`}>
+          <p class="side-line"><Stethoscope size={17} aria-hidden="true"/> Врач-невролог</p><h3>{d.name}</h3>
+          <p class="fine">{d.address||'Адрес приёма уточняйте в клинике.'}</p>
+        </article>)}</div>:<p class="fine">Карточки специалистов пока не добавлены.</p>}
+
+      </section>
+      {serviceBranch&&<section class="profile-section" id="service-review"><h2>Сервис по отзывам пациентов</h2><p class="fine">Запись и обслуживание в филиале: {serviceBranch.address}. Не оценка лечения.</p><ServiceReviewResult branch={serviceBranch}/><p><a href="/saratov/servis/">Сравнить филиалы и посмотреть источники</a></p></section>}
+      <YandexReviews profile={profile} clinic={clinic.name}/>
+      <section class="profile-section" id="sources"><h2>Источники</h2><ul class="profile-sources">{profile.sources.map(s=><li>{s.label}</li>)}</ul>
+        <p class="fine">Дата просмотра: <time datetime={checked}>{checkedLabel}</time>. <a href="/metodika/">Методика сравнения</a>.</p>
+      </section>
+    </div>
+    <aside class="side" aria-label="Филиалы и навигация">
+      <section class="side-section"><p class="side-line"><MapPin size={18} aria-hidden="true"/>Филиалы в Саратове</p>
+        {profile.branches.map(b=><p class="fine">{b.address}</p>)}
+      </section>
+      <section class="side-section"><p class="side-line"><Building2 size={18} aria-hidden="true"/>Сравнение клиник</p><p><a href="/saratov/#best-prices">Лучшие базовые цены</a></p><p><a href="/saratov/">Все клиники в таблице</a></p></section>
+    </aside>
+  </div>
+</Base>
+<style>
+  .doctor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.75rem}
+  .doctor-card{border:1px solid var(--line);border-radius:.5rem;padding:.85rem 1rem}
+  .doctor-card h3{margin:.35rem 0;font-size:1.04rem}
+  .doctor-card p{margin:0}
+  .doctor-card svg{color:var(--accent)}
+</style>
+

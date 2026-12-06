@@ -1,0 +1,81 @@
+---
+import { type Comparison, comparisonDate } from '../data/comparisons';
+import { rankPrices, comparePrices } from '../data/price-order';
+import { clinicProfiles, clinicProfilePath } from '../data/profiles';
+import { rub } from '../data/directory';
+interface Props { comparison:Comparison }
+const { comparison:d }=Astro.props;
+const defaultColumn=d.columns.find(c=>c.id===d.defaultColumn)!;
+const rank=rankPrices(d.rows,r=>r.name,r=>r.prices[d.defaultColumn]?.amount??null);
+const minimum=rank.rows[0].price;
+const maximum=rank.rows.at(-1)!.price;
+const leaders=rank.rows.filter(item=>item.position===1);
+const positions=Object.fromEntries(rank.rows.map(({row,position})=>[row.id,position]));
+const ordered=[...d.rows].sort((a,b)=>comparePrices({name:a.name,price:a.prices[d.defaultColumn]?.amount??null},{name:b.name,price:b.prices[d.defaultColumn]?.amount??null}));
+const checkedLabel=comparisonDate(d.checked);
+---
+<section aria-labelledby="service-price-title" data-service-comparison data-default={d.defaultColumn}>
+  <h2 id="service-price-title">Сколько стоит: итог сравнения</h2>
+  <p>На <time datetime={d.checked}>{checkedLabel}</time> сопоставимых тарифов — {rank.count}. {minimum===maximum?'Цена:':'Диапазон цен:'} <strong>{minimum===maximum?rub(minimum):rub(minimum)+'–'+rub(maximum)} {defaultColumn.unit}</strong>. {minimum===maximum?'Все подтверждённые цены равны.':`Минимальная опубликованная цена в выборке — у ${leaders.map(({row})=>row.name).join(', ')}.`}</p>
+  {leaders.some(({row})=>row.prices[d.defaultColumn]?.kind==='promo')&&<p class="fine">Среди минимальных тарифов есть акции. Условия указаны рядом с ценой.</p>}
+  <p class="fine">{d.exclusions} Место по цене не оценивает качество медицинской помощи.</p>
+  <label class="service-sort" hidden>Сортировка <select data-service-sort>
+    {d.columns.map(c=><option value={c.id} selected={c.id===d.defaultColumn}>{c.label}: сначала дешевле</option>)}
+    <option value="name">По названию</option>
+  </select></label>
+  <div class="comparison service-table" tabindex="0" role="region" aria-label="Таблица цен" style={{'--service-min-width':(9+7*d.columns.length)+'rem'}}>
+    <table>
+      <caption>Клиники и цены: {d.label}</caption>
+      <thead><tr><th scope="col" data-sort-heading="name">Клиника и источник</th>{d.columns.map(c=><th scope="col" data-sort-heading={c.id} aria-sort={c.id===d.defaultColumn?'ascending':undefined}>{c.label}</th>)}</tr></thead>
+      <tbody>{ordered.map(row=><tr data-service-row data-name={row.name} data-service-id={row.id} data-position={positions[row.id]}>
+        <th scope="row">
+          {row.clinicId&&clinicProfiles.some(p=>p.id===row.clinicId)?<a href={clinicProfilePath(row.clinicId)}>{row.name}</a>:row.name}
+          <span class="service-address">{row.address}</span>
+          <details class="service-source"><summary>Условия и источник</summary><p>{row.sourceLabel}. <time datetime={d.checked}>{checkedLabel}</time>.</p>{row.note&&<p>{row.note}</p>}</details>
+        </th>
+        {d.columns.map(c=>{const quote=row.prices[c.id];return <td data-service-column={c.id} data-amount={quote?.amount}>
+          {quote?<><strong class="money">{rub(quote.amount)}</strong>{quote.kind==='promo'&&<span class="promo-label">Акция</span>}{quote.note&&<span class="service-address">{quote.note}</span>}</>:<span class="fine">Нет подтверждённой цены</span>}
+        </td>;})}
+      </tr>)}</tbody>
+    </table>
+  </div>
+</section>
+<script>
+  import { comparePrices } from '../data/price-order';
+  for (const section of document.querySelectorAll<HTMLElement>('[data-service-comparison]')) {
+    const select=section.querySelector<HTMLSelectElement>('[data-service-sort]');
+    const body=section.querySelector('tbody');
+    if(!select||!body) continue;
+    const label=select.closest('label');
+    if(label) label.hidden=false;
+    const name=(row:HTMLTableRowElement)=>row.dataset.name??'';
+    const value=(row:HTMLTableRowElement,key:string)=>{
+      const amount=Array.from(row.cells).find(cell=>cell.dataset.serviceColumn===key)?.dataset.amount;
+      return amount?Number(amount):null;
+    };
+    const sort=()=>{
+      const key=select.value;
+      const rows=Array.from(body.rows).sort((a,b)=>key==='name'?name(a).localeCompare(name(b),'ru'):comparePrices({name:name(a),price:value(a,key)},{name:name(b),price:value(b,key)}));
+      body.append(...rows);
+      for(const heading of section.querySelectorAll<HTMLElement>('[data-sort-heading]')){
+        if(heading.dataset.sortHeading===key) heading.setAttribute('aria-sort','ascending');
+        else heading.removeAttribute('aria-sort');
+      }
+    };
+    select.addEventListener('change',sort);
+    sort();
+  }
+</script>
+<style>
+  .service-sort:not([hidden]){display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:1rem 0}
+  .service-sort select{padding:.5rem;font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:.4rem;max-width:100%}
+  .service-table{overflow-x:auto}
+  .service-table table{width:100%;min-width:max(16rem, var(--service-min-width));table-layout:auto}
+  .service-table caption{text-align:left;padding:.8rem 1rem;font-weight:600}
+  .service-table tbody th{min-width:9rem}
+  .service-table td{min-width:7rem}
+  .service-address,.service-source{display:block;font-weight:400;font-size:.88rem;margin-top:.35rem}
+  .service-source summary{cursor:pointer}
+  .service-source p{margin:.35rem 0}
+</style>
+

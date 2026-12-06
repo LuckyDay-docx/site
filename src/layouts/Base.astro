@@ -1,0 +1,64 @@
+---
+import '../styles/site.css';
+import { MapPin } from '@lucide/astro';
+import release from '../../release.json';
+import { pageSeo, breadcrumbs, siteName } from '../data/seo';
+interface Props { schema?: Record<string, unknown>; noindex?: boolean; section?: string }
+const { schema, noindex = false, section = '' } = Astro.props;
+const path = Astro.url.pathname;
+const page = pageSeo(path,noindex);
+const absolute = (p:string) => new URL(p,release.site).href;
+const canonical = release.public && !noindex ? absolute(path) : null;
+const title = page.title + (path==='/' ? '' : ' | '+siteName);
+const description = page.description;
+const links = [['/saratov/','Клиники'],['/saratov/servis/','Сервис по отзывам'],['/spravochnik/','Справочник']];
+const crumbs = noindex ? [] : breadcrumbs(path,page);
+const active = section || path;
+const prefix = release.public ? absolute('/') : '';
+const graph:Record<string,unknown>[] = [
+  {'@type':'WebSite','@id':prefix+'#website',name:siteName,inLanguage:'ru',...(release.public?{url:absolute('/'),publisher:{'@id':prefix+'#publisher'}}:{})},
+];
+if(release.public) graph.push({'@type':'Organization','@id':prefix+'#publisher',name:release.publisher,url:absolute('/')});
+if(!noindex) {
+  graph.push({'@type':page.type==='CollectionPage'?'CollectionPage':'WebPage',name:page.title,description,inLanguage:'ru',isPartOf:{'@id':prefix+'#website'},...(canonical?{'@id':canonical+'#page',url:canonical}:{})});
+  if(crumbs.length && canonical) graph.push({'@type':'BreadcrumbList',itemListElement:crumbs.map((c,i)=>({'@type':'ListItem',position:i+1,name:c.name,item:absolute(c.path)}))});
+  if(page.type==='Article') graph.push({'@type':'Article',headline:page.title,description,inLanguage:'ru',...(canonical?{mainEntityOfPage:canonical,author:{'@id':prefix+'#publisher'},image:absolute('/share.png')}:{})});
+  if(page.faq) graph.push({'@type':'FAQPage',...(canonical?{'@id':canonical+'#faq',isPartOf:{'@id':canonical+'#page'}}:{}),mainEntity:page.faq.map(q=>({'@type':'Question',name:q.question,acceptedAnswer:{'@type':'Answer',text:q.answer}}))});
+  if(schema) graph.push(schema);
+}
+const json=JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c');
+---
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{title}</title><meta name="description" content={description}/>
+  {(!release.public || noindex) && <meta name="robots" content="noindex, nofollow"/>}
+  {canonical && <link rel="canonical" href={canonical}/>}
+  <meta property="og:locale" content="ru_RU"/><meta property="og:site_name" content={siteName}/>
+  <meta property="og:type" content={page.type==='Article'?'article':'website'}/><meta property="og:title" content={title}/><meta property="og:description" content={description}/>
+  {canonical && <><meta property="og:url" content={canonical}/><meta property="og:image" content={absolute('/share.png')}/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content={title}/><meta name="twitter:description" content={description}/><meta name="twitter:image" content={absolute('/share.png')}/></>}
+  <link rel="icon" type="image/svg+xml" href="/mark.svg"/>
+  {!noindex && <script type="application/ld+json" set:html={json} />}
+</head>
+<body>
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="top"><div class="wrap top-inner">
+    <a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt=""/><span>Сравни клиники</span></a>
+    <a class="city-link" href="/saratov/"><MapPin size={16} aria-hidden="true"/>Саратов</a>
+  </div>
+  <div class="nav-line"><nav class="wrap tabs" aria-label="Основное меню">{links.map(([href,label]) => <a href={href} aria-current={active === href || (href==='/spravochnik/' && path.startsWith(href)) ? 'page' : undefined}>{label}</a>)}</nav></div>
+  </header>
+  <main id="main">
+    {crumbs.length>0 && <nav class="wrap crumb" aria-label="Хлебные крошки"><ol>{crumbs.map((c,i)=><li>{i===crumbs.length-1?<span aria-current="page">{c.name}</span>:<a href={c.path}>{c.name}</a>}</li>)}</ol></nav>}
+    <slot/>
+  </main>
+  <footer class="footer"><div class="wrap footer-inner">
+    <div><a class="brand" href="/"><img src="/mark.svg" width="30" height="30" alt=""/><span>Сравни клиники</span></a><p>Справочник клиник и открытых цен на приём.</p></div>
+    <nav aria-label="Сведения о проекте"><a href="/metodika/">Методика</a><a href="/redakciya/">Редакция и исправления</a><a href="/spravochnik/">Справочник</a></nav>
+    <p class="fine">{!release.public ? 'Локальная версия. Не опубликовано.' : 'Сайт не принимает заявки на лечение.'}</p>
+  </div></footer>
+</body></html>
+
+
+

@@ -1,0 +1,65 @@
+---
+import { Building2, ListFilter } from '@lucide/astro';
+import { sortedClinics, selectedPrice, isShownPromo, rub, checked, checkedLabel } from '../data/directory';
+import { comparePrices, defaultPriceMode } from '../data/price-order';
+import { clinicPath, clinicProfilePath } from '../data/profiles';
+interface Props { compact?: boolean }
+const {compact=false}=Astro.props;
+const rows=[...sortedClinics].sort((a,b)=>comparePrices({name:a.name,price:selectedPrice(a,defaultPriceMode)},{name:b.name,price:selectedPrice(b,defaultPriceMode)}));
+---
+<div class="comparison" data-prices data-price-mode={defaultPriceMode}>
+  <header class="comparison-head"><div class="comparison-title"><Building2 size={20} aria-hidden="true"/><h2 id="price-heading">Клиники и цены</h2><span class="comparison-count">{rows.length}</span></div>
+  <div class="filters price-filter" data-controls hidden><label><ListFilter size={17} aria-hidden="true"/><span class="sr-only">Порядок клиник</span><select data-order autocomplete="off">
+    <option value="first" selected>Первичный: с акциями</option>
+    <option value="base">Первичный: без акций</option>
+    <option value="follow">Повторный: дешевле</option>
+    <option value="name">По названию</option>
+  </select></label></div></header>
+  <div class="table-wrap">
+  <table>
+    <caption class="sr-only">Цены на очный приём. В режиме с акциями используется опубликованная акционная цена на дату сверки; без акций — базовая. Строки без известной цены идут в конец.</caption>
+    <thead><tr><th scope="col" data-heading="name">Клиника</th><th scope="col" data-heading="first" aria-sort="ascending">Первичный<span class="desktop-label"> приём</span></th><th scope="col" data-heading="follow">Повторный<span class="desktop-label"> приём</span></th></tr></thead>
+    <tbody>{rows.map(c=><tr id={c.id} data-name={c.name} data-first={selectedPrice(c,'first') ?? ''} data-base={c.first ?? ''} data-follow={c.follow ?? ''}>
+      <th scope="row">{(compact || clinicPath(c.id)===clinicProfilePath(c.id)) ? <a class="clinic-link" href={clinicPath(c.id)}>{c.name}</a> : <strong>{c.name}</strong>}
+        <span class="address">{c.address}</span>
+        {!compact && <details class="source"><summary>Условия и источник</summary><p>{c.note}</p>{c.firstPromo && <p>{c.firstPromo.terms}</p>}<p>{c.label}. Просмотрено <time datetime={checked}>{checkedLabel}</time>.</p></details>}
+      </th>
+      <td class="money">
+        {isShownPromo(c) ? <><span class="published-price">{rub(selectedPrice(c,'first'))}<span class="promo-label">Акция</span></span><span class:list={['base-price',{'unknown':c.first===null}]}>{rub(c.first)}</span></> : <span class:list={[{'unknown':c.first===null}]}>{rub(c.first)}</span>}
+      </td>
+      <td class:list={['money',{'unknown':c.follow===null}]}>{rub(c.follow)}</td>
+    </tr>)}</tbody>
+  </table></div>
+</div>
+<script>
+  import { comparePrices, priceModes, defaultPriceMode, type PriceMode } from '../data/price-order';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-prices]')) {
+    const order = root.querySelector<HTMLSelectElement>('[data-order]')!;
+    const body = root.querySelector('tbody')!;
+    const rows = [...body.rows];
+    const headings = [...root.querySelectorAll<HTMLElement>('[data-heading]')];
+    const sortItem=(r:HTMLTableRowElement,mode:PriceMode) => ({name:r.dataset.name||'',price:mode!=='name'&&r.dataset[mode] ? Number(r.dataset[mode]):null});
+    function update(){
+      const k=priceModes.includes(order.value as PriceMode)?order.value as PriceMode:defaultPriceMode;
+      root.dataset.priceMode=k;
+      for(const heading of headings){
+        if(heading.dataset.heading===(k==='base'?'first':k)) heading.setAttribute('aria-sort','ascending');
+        else heading.removeAttribute('aria-sort');
+      }
+      for(const row of [...rows].sort((a,b)=>comparePrices(sortItem(a,k),sortItem(b,k)))) body.append(row);
+    }
+    function openLinkedDetails(){
+      const target=rows.find(row=>'#'+row.id===window.location.hash);
+      const details=target?.querySelector('details');
+      if(details) details.open=true;
+    }
+    order.value=defaultPriceMode;
+    update();
+    openLinkedDetails();
+    window.addEventListener('hashchange',openLinkedDetails);
+    root.querySelector<HTMLElement>('[data-controls]')!.hidden = false;
+    order.addEventListener('change',update);
+  }
+</script>
+
+

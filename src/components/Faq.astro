@@ -1,0 +1,10 @@
+---
+import { Plus } from '@lucide/astro';
+import { type FaqEntry } from '../data/faq';
+interface Props { items:FaqEntry[] }
+const {items}=Astro.props;
+---
+<section class="faq" aria-labelledby="faq-title"><h2 id="faq-title">Частые вопросы</h2>
+  {items.map(item=><details><summary>{item.question}<Plus size={19} aria-hidden="true"/></summary><p>{item.answer}</p></details>)}
+</section>
+

@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { MapPin, Stethoscope } from '@lucide/astro';
+import ComparisonLinks from '../components/ComparisonLinks.astro';
+import {clinics} from '../data/directory';
+---
+<Base>
+  <section class="page-intro home-intro"><div class="wrap">
+    <h1>Сравните клиники<br/>перед записью</h1>
+    <p class="lead">Врачи, адреса и цены на приём. Данные сверяем по открытым прайсам клиник.</p>
+  </div></section>
+  <section class="wrap city-section">
+    <h2>Выберите город</h2>
+    <div class="city-card">
+      <div class="city-icon"><MapPin size={23} aria-hidden="true"/></div>
+      <div><h3><a href="/saratov/">Саратов</a></h3><p><Stethoscope size={16} aria-hidden="true"/> Неврология · {clinics.length} клиник</p></div>
+      <a class="button primary city-action" href="/saratov/">Сравнить клиники</a>
+    </div>
+    <ComparisonLinks/>
+    <p class="fine home-note">Сравниваем цены и условия приёма. <a href="/metodika/">Как собираем данные</a></p>
+  </section>
+</Base>
+

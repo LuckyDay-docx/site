@@ -1,0 +1,1 @@
+{"name":"nevrologi-saratov","version":"0.1.0","private":true,"type":"module","scripts":{"dev":"astro dev","build":"astro build && node scripts/audit.mjs","preview":"astro preview"},"dependencies":{"@lucide/astro":"^1.88.0","astro":"^6.0.0","parse5":"^8.0.0"}}

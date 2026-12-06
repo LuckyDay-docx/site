@@ -1,0 +1,12 @@
+---
+import { type serviceBranches, formatServiceScore } from '../data/service-reviews';
+interface Props { branch:(typeof serviceBranches)[number]; showSources?:boolean }
+const {branch,showSources=false}=Astro.props;
+const score=branch.stats?.score;
+---
+<div class="service-result" data-service-branch={branch.id} data-service-score={score??undefined}>
+  {score!=null?<><strong>{formatServiceScore(score)} из 10</strong><span class="address">Отзывов о сервисе: {branch.stats!.count}. Положительных — {branch.stats!.counts.positive}, смешанных — {branch.stats!.counts.mixed}, отрицательных — {branch.stats!.counts.negative}.</span></>:<><strong>{branch.stats?'Недостаточно отзывов о сервисе':'Оценка пока не рассчитана'}</strong>{branch.stats&&<span class="address">Проверенная выборка: {branch.stats.count}.</span>}</>}
+  {branch.checked&&<span class="address">Сверено: <time datetime={branch.checked}>{branch.checked}</time>.</span>}
+  {showSources&&<span class="address"><a href={branch.yandex}>Яндекс Карты</a>{branch.gis&&<> · <a href={branch.gis}>2ГИС</a></>}</span>}
+</div>
+
