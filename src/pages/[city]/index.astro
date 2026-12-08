@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import {cities,defaultCity,getCity,comparisonCity,comparisonPath} from '../../data/cities';
+import {comparisons,comparisonDate} from '../../data/comparisons';
+import {rankPrices} from '../../data/price-order';
+import {rub} from '../../data/directory';
+
+export function getStaticPaths(){
+  return cities.filter(city=>city.id!==defaultCity.id).map(city=>({params:{city:city.id}}));
+}
+const city=getCity(Astro.params.city!);
+const summaries=comparisons.filter(d=>comparisonCity(d).id===city.id).map(d=>{
+  const column=d.columns.find(c=>c.id===d.defaultColumn)!;
+  const {count,rows}=rankPrices(d.rows,row=>row.name,row=>row.prices[column.id]?.amount??null);
+  const low=rows[0].price;
+  const high=rows.at(-1)!.price;
+  return {comparison:d,path:comparisonPath(d),label:column.label,count,range:low===high?rub(low):rub(low)+' — '+rub(high)};
+});
+const schema={
+  '@type':'ItemList',
+  name:'Сравнение цен клиник '+city.location,
+  numberOfItems:summaries.length,
+  itemListElement:summaries.map(({comparison,path},i)=>({
+    '@type':'ListItem',
+    position:i+1,
+    item:{'@type':'CollectionPage',name:comparison.title,url:Astro.site?new URL(path,Astro.site).href:path},
+  })),
+};
+---
+<Base mainEntity={schema}>
+  <PageIntro title={'Цены на приём '+city.location} lead="Сравните опубликованные тарифы на первичный очный приём для взрослых."/>
+  <div class="wrap content-top">
+    <div class="grid thirds cards">
+      {summaries.map(({comparison,path,label,count,range})=><section class="card">
+        <h2><a href={path}>{comparison.label}</a></h2>
+        <p>{label} — <strong>{range}</strong></p>
+        <p class="fine">Тарифов в выборке: {count}. Сверено <time datetime={comparison.checked}>{comparisonDate(comparison.checked)}</time>.</p>
+      </section>)}
+    </div>
+  </div>
+</Base>

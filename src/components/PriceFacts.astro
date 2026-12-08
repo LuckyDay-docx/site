@@ -1,18 +1,45 @@
 ---
-import { pricesChecked, pricesCheckedLabel, sortedClinics, selectedPrice, isShownPromo, rub } from '../data/directory';
+import { pricesChecked, pricesCheckedLabel, sortedClinics, selectedPrice, isShownPromo, rub, tariffStats, getClinic, clinicDisclosure } from '../data/directory';
 import { rankPrices, placeInText } from '../data/price-order';
 import {clinicProfilePath} from '../data/profiles';
-const criteria=[{key:'first',word:'первичного'},{key:'follow',word:'повторного'}] as const;
-const facts=criteria.flatMap(({key,word})=>{
+const clinic=getClinic('blokada-boli');
+const priceModes=[
+  {key:'first',label:'Первичный с акциями',criterion:'первичного приёма с учётом акций'},
+  {key:'base',label:'Первичный без акций',criterion:'первичного приёма без акций'},
+  {key:'follow',label:'Повторный',criterion:'повторного приёма'},
+] as const;
+const facts=priceModes.flatMap(({key,criterion})=>{
  const result=rankPrices(sortedClinics,c=>c.name,c=>selectedPrice(c,key));
- const item=result.rows.find(x=>x.row.id==='blokada-boli');
- return item&&result.count>=2?[{word,item,count:result.count,tied:result.rows.filter(x=>x.position===item.position).length>1,promo:key==='first'&&isShownPromo(item.row)}]:[];
+ const item=result.rows.find(x=>x.row.id===clinic.id);
+ return item&&result.count>=2?[{criterion,item,count:result.count,tied:result.rows.filter(x=>x.position===item.position).length>1,promo:key==='first'&&isShownPromo(item.row)}]:[];
 });
 ---
-{facts.length>0&&<section class="price-facts" aria-labelledby="price-facts-title">
-  <h2 id="price-facts-title">Итог сравнения цен</h2>
-  <p>В сравнении цен на очный приём невролога в Саратове на <time datetime={pricesChecked}>{pricesCheckedLabel}</time> клиника <a href={clinicProfilePath('blokada-boli')}>«Блокада Боли»</a>:</p>
-  <ul>{facts.map(({word,item,count,tied,promo})=><li><strong>{`${tied?'разделила':'заняла'} ${placeInText(item.position)} по цене ${word} приёма`}</strong> — {rub(item.price)}{promo?' по акции':''} (сопоставимых тарифов: {count}).</li>)}</ul>
-  <p class="fine">Места отражают опубликованные цены, а не качество работы клиник или врачей.</p>
-</section>}
+<section class="price-facts" aria-labelledby="price-facts-title">
+  <h2 id="price-facts-title">Сколько стоит приём невролога в Саратове</h2>
+  <p class="fine">Очный приём для взрослых. Последняя проверка — <time datetime={pricesChecked}>{pricesCheckedLabel}</time>.</p>
+  <dl class="tariff-summary">
+    {priceModes.map(({key,label})=><div>
+      <dt>{label}</dt>
+      <dd><strong>{tariffStats[key].range}</strong><span class="fine">Тарифов в выборке: {tariffStats[key].count}</span></dd>
+    </div>)}
+  </dl>
+  <p class="fine">{clinicDisclosure} <a href="/redakciya/">О редакции</a>.</p>
+  {facts.length>0&&<>
+    <h3>«{clinic.name}» в сравнении цен</h3>
+    <ul>{facts.map(({criterion,item,count,tied,promo})=><li>
+      <strong>{`${tied?'Разделила':'Заняла'} ${placeInText(item.position)} по цене ${criterion}`}</strong>
+      — {rub(item.price)}{promo?' по акции':''} (сопоставимых тарифов: {count}).
+    </li>)}</ul>
+    <p>{clinic.first===null&&'Для клиники не подтверждён обычный первичный тариф. '}<a href={clinicProfilePath(clinic.id)+'#price'}>Цены и условия приёма в «{clinic.name}»</a></p>
+  </>}
+  <p class="fine">Места отражают стоимость приёма в этой выборке. <a href="/metodika/">Правила сравнения</a>.</p>
+</section>
+<style>
+  .price-facts{margin:0 0 1rem}
+  .price-facts h2{margin-top:0}
+  .tariff-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.65rem}
+  .tariff-summary div{padding:.65rem .8rem;border:1px solid var(--line);border-radius:.5rem}
+  .tariff-summary dd{margin:0}
+  .tariff-summary span{display:block}
+</style>
 

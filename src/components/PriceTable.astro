@@ -22,7 +22,7 @@ const rows=[...sortedClinics].sort((a,b)=>comparePrices({name:a.name,price:selec
     <tbody>{rows.map(c=><tr id={c.id} data-name={c.name} data-first={selectedPrice(c,'first') ?? ''} data-base={c.first ?? ''} data-follow={c.follow ?? ''}>
       <th scope="row">{(compact || clinicPath(c.id)===clinicProfilePath(c.id)) ? <a class="clinic-link" href={clinicPath(c.id)}>{c.name}</a> : <strong>{c.name}</strong>}
         <span class="address">{c.address}</span>
-        {!compact && <details class="source"><summary>Условия и источник</summary><p>{c.note}</p>{c.firstPromo && <p>{c.firstPromo.terms}</p>}<p><a href={c.source} rel="nofollow">{c.label}</a>. Просмотрено <time datetime={pricesChecked}>{pricesCheckedLabel}</time>.</p></details>}
+        {!compact && <details class="source"><summary>Условия и дата проверки</summary><p>{c.note}</p>{c.firstPromo && <p>{c.firstPromo.terms}</p>}<p>Последняя проверка — <time datetime={pricesChecked}>{pricesCheckedLabel}</time>.</p></details>}
       </th>
       <td class="money">
         {isShownPromo(c) ? <><span class="published-price">{rub(selectedPrice(c,'first'))}<span class="promo-label">Акция</span></span><span class:list={['base-price',{'unknown':c.first===null}]}>{rub(c.first)}</span></> : <span class:list={[{'unknown':c.first===null}]}>{rub(c.first)}</span>}

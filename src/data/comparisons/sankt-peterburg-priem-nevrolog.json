@@ -1,0 +1,78 @@
+{
+  "city": "sankt-peterburg",
+  "slug": "priem-nevrolog",
+  "title": "Приём невролога в Санкт-Петербурге — сравнение цен",
+  "label": "Приём невролога",
+  "category": "Неврология",
+  "description": "Сколько стоит очный приём невролога в Санкт-Петербурге? Сравните цены для взрослых, условия приёма и дату последней проверки.",
+  "checked": "2026-12-08",
+  "scope": "Сравниваем цены на первичный и повторный очный приём невролога у взрослых в Санкт-Петербурге.",
+  "exclusions": "Детский приём, консультации на дому и онлайн, обследования и процедуры оплачиваются по отдельным тарифам.",
+  "columns": [
+    {
+      "id": "first",
+      "label": "Первичный очный приём",
+      "unit": "за консультацию"
+    },
+    {
+      "id": "follow",
+      "label": "Повторный очный приём",
+      "unit": "за консультацию"
+    }
+  ],
+  "defaultColumn": "first",
+  "rows": [
+    {
+      "id": "spbpmc",
+      "name": "КДЦ с поликлиникой Управления делами Президента РФ",
+      "address": "Морской проспект, 3",
+      "source": "https://www.spbpmc.ru/departments/directions/preyskurant-nevrologiya/",
+      "sourceLabel": "КДЦ с поликлиникой — прейскурант",
+      "prices": {
+        "first": {
+          "amount": 2900,
+          "kind": "standard"
+        },
+        "follow": {
+          "amount": 2900,
+          "kind": "standard"
+        }
+      }
+    },
+    {
+      "id": "medswiss",
+      "name": "MedSwiss",
+      "address": "несколько филиалов в Санкт-Петербурге",
+      "source": "https://medswiss-spb.ru/services/vzrosloe-otdelenie/nevrolog/",
+      "sourceLabel": "MedSwiss — раздел цен на сайте клиники",
+      "prices": {
+        "first": {
+          "amount": 2940,
+          "kind": "standard"
+        },
+        "follow": {
+          "amount": 2660,
+          "kind": "standard"
+        }
+      }
+    },
+    {
+      "id": "smart",
+      "name": "Смарт Клиник",
+      "address": "наб. Обводного канала, 108А; наб. Чёрной речки, 2",
+      "source": "https://smartclinicspb.ru/czeny/",
+      "sourceLabel": "Смарт Клиник — раздел цен на сайте клиники",
+      "prices": {
+        "first": {
+          "amount": 4000,
+          "kind": "standard"
+        },
+        "follow": {
+          "amount": 3500,
+          "kind": "standard"
+        }
+      },
+      "note": "Цены указаны в базовых строках. У отдельных врачей опубликованы другие тарифы."
+    }
+  ]
+}

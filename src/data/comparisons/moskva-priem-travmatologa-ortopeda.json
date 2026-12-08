@@ -1,0 +1,62 @@
+{
+  "city": "moskva",
+  "slug": "priem-travmatologa-ortopeda",
+  "title": "Первичный приём травматолога-ортопеда в Москве — сравнение цен",
+  "label": "Первичный приём травматолога-ортопеда",
+  "category": "Травматология и ортопедия",
+  "description": "Сколько стоит очный приём травматолога-ортопеда в Москве? Сравните цены для взрослых, условия приёма и дату последней проверки.",
+  "checked": "2026-12-08",
+  "scope": "Сравниваем цены на первичный очный приём травматолога-ортопеда у взрослых в Москве.",
+  "exclusions": "Детский приём, консультации на дому и онлайн, обследования и процедуры оплачиваются по отдельным тарифам.",
+  "columns": [
+    {
+      "id": "first",
+      "label": "Первичный очный приём",
+      "unit": "за консультацию"
+    }
+  ],
+  "defaultColumn": "first",
+  "rows": [
+    {
+      "id": "kdc4",
+      "name": "Клинико-диагностический центр № 4",
+      "address": "ул. Крылатские Холмы, 3",
+      "source": "https://kdc4.mos.ru/paidservices/price-list/",
+      "sourceLabel": "Клинико-диагностический центр № 4 — раздел цен на сайте клиники",
+      "prices": {
+        "first": {
+          "amount": 3500,
+          "kind": "standard"
+        }
+      }
+    },
+    {
+      "id": "major",
+      "name": "Major Clinic",
+      "address": "несколько филиалов в Москве",
+      "source": "https://www.major-clinic.ru/departments/travmatologiya/",
+      "sourceLabel": "Major Clinic — раздел цен на сайте клиники",
+      "prices": {
+        "first": {
+          "amount": 5400,
+          "kind": "standard"
+        }
+      },
+      "note": "Опубликованный тариф на странице отделения. Адрес приёма уточняйте при записи."
+    },
+    {
+      "id": "gms",
+      "name": "GMS Clinic",
+      "address": "несколько филиалов в Москве",
+      "source": "https://www.gmsclinic.ru/pricelist",
+      "sourceLabel": "GMS Clinic — раздел цен на сайте клиники",
+      "prices": {
+        "first": {
+          "amount": 11900,
+          "kind": "standard"
+        }
+      },
+      "note": "Адрес приёма уточняйте при записи."
+    }
+  ]
+}

@@ -5,7 +5,12 @@ export type Profile = {
  profiles:{label:string;text:string}[];
  services:{label:string;price:number|null;note:string}[];
  sources:{label:string;url:string}[];
- reviews:{id:string;slug:string;branch:string};
+ reviews:{
+   id:string;
+   slug:string;
+   branch:string;
+   summary?:{from:string;to:string;count:number;text:string};
+ };
 };
 export const clinicProfiles:Profile[]=raw;
 export const clinicProfilePath=(id:string)=>'/saratov/kliniki/'+id+'/';

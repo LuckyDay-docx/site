@@ -1,11 +1,13 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import PageIntro from '../../../components/PageIntro.astro';
+import ComparisonLinks from '../../../components/ComparisonLinks.astro';
 import ServiceReviewResult from '../../../components/ServiceReviewResult.astro';
 import {serviceBranches} from '../../../data/service-reviews';
 import YandexReviews from '../../../components/YandexReviews.astro';
+import {offerCatalog} from '../../../data/search-schema';
 import { clinicProfiles, type Profile } from '../../../data/profiles';
-import { checked, checkedLabel, pricesChecked, pricesCheckedLabel, clinicDisclosure, doctors, getClinic, rub } from '../../../data/directory';
+import { checked, checkedLabel, pricesChecked, pricesCheckedLabel, clinicDisclosure, doctors, getClinic, rub, isShownPromo, selectedPrice } from '../../../data/directory';
 import { MapPin, Stethoscope, Building2 } from '@lucide/astro';
 export function getStaticPaths(){ return clinicProfiles.map(profile=>({params:{id:profile.id},props:{profile}})); }
 interface Props { profile:Profile }
@@ -13,14 +15,35 @@ const {profile}=Astro.props;
 const clinic=getClinic(profile.id);
 const serviceBranch=serviceBranches.find(b=>b.id===profile.id);
 const people=doctors.filter(d=>d.clinic===profile.id);
-const schema={'@type':'MedicalClinic',name:clinic.name,legalName:profile.legal,address:profile.branches.map(b=>({'@type':'PostalAddress',addressLocality:'Саратов',streetAddress:b.address}))};
+const promo=isShownPromo(clinic);
+const initialPrice=selectedPrice(clinic,'first');
 const priceRows=[
-  {label:'Первичный приём невролога',price:clinic.firstPromo?.price??clinic.first,note:clinic.firstPromo?( 'Акция. '+clinic.firstPromo.terms):clinic.first===null?'Базовый тариф не указан.':'Базовый очный приём.'},
+  {label:'Первичный приём невролога',price:initialPrice,note:promo?'Акция. '+clinic.firstPromo!.terms:initialPrice===null?'Базовый тариф не указан.':clinic.note},
+  ...(promo&&clinic.first!==null?[{label:'Первичный приём невролога без акции',price:clinic.first,note:'Базовый очный приём.'}]:[]),
   {label:'Повторный приём невролога',price:clinic.follow,note:clinic.follow===null?'Базовый тариф не указан.':'Базовый очный приём.'},
   ...profile.services
 ];
+const consultationFacts=[
+  initialPrice!==null?`Первичный приём — ${rub(initialPrice)}${promo?' по акции':''}`:null,
+  clinic.follow!==null?`Повторный приём — ${rub(clinic.follow)}`:null,
+].filter(Boolean);
+const profileUrl=Astro.site?new URL(Astro.url.pathname,Astro.site).href:null;
+const clinicId=(profileUrl??'')+'#clinic';
+const clinicEntity={
+    '@type':'MedicalClinic','@id':clinicId,name:clinic.name,legalName:profile.legal,
+    ...(profileUrl?{mainEntityOfPage:{'@id':profileUrl+'#page'}}:{}),
+    ...(profile.license?{identifier:{'@type':'PropertyValue',propertyID:'Номер медицинской лицензии',value:profile.license}}:{}),
+    medicalSpecialty:{'@id':'https://schema.org/Neurologic'},
+    address:profile.branches.map(b=>({'@type':'PostalAddress',addressLocality:'Саратов',streetAddress:b.address})),
+    ...offerCatalog('Услуги и цены',priceRows,clinicId),
+};
+const doctorEntities=people.map(doctor=>({
+    '@type':'Person','@id':(profileUrl??'')+'#vrach-'+doctor.id,
+    name:doctor.name,jobTitle:'Врач-невролог',affiliation:{'@id':clinicId},
+    ...(doctor.address?{workLocation:{'@type':'Place',address:{'@type':'PostalAddress',addressLocality:'Саратов',streetAddress:doctor.address}}}:{}),
+}));
 ---
-<Base schema={schema} section="/saratov/">
+<Base mainEntity={clinicEntity} schema={doctorEntities} section="/saratov/">
   <PageIntro title={`«${clinic.name}» — клиника в Саратове`} lead={profile.intro}/>
   <div class="wrap browse-layout profile-layout">
     <div class="profile-main">
@@ -41,19 +64,22 @@ const priceRows=[
       </section>
       <section class="profile-section" id="price">
         <h2>Услуги и цены</h2>
-        <p class="fine">По открытому прайсу на <time datetime={pricesChecked}>{pricesCheckedLabel}</time>. Подборка услуг не заменяет полный прайс.</p>
+        {consultationFacts.length>0&&<p><strong>{consultationFacts.join('. ')}.</strong></p>}
+        <p class="fine">Последняя проверка — <time datetime={pricesChecked}>{pricesCheckedLabel}</time>. <a href={clinic.source} rel="nofollow">Официальный прайс клиники</a>.</p>
         <div class="comparison profile-tariffs"><table>
           <caption class="sr-only">Цены и условия услуг клиники</caption>
           <thead><tr><th scope="col">Услуга</th><th scope="col">Цена</th></tr></thead>
           <tbody>{priceRows.map(p=><tr><th scope="row">{p.label}<span class="address">{p.note}</span></th><td class:list={['money',{'unknown':p.price===null}]}>{rub(p.price)}</td></tr>)}</tbody>
         </table></div>
         <p><a href={`/saratov/#${clinic.id}`}>Строка в таблице сравнения</a></p>
+        <ComparisonLinks clinicId={clinic.id}/>
       </section>
       <section class="profile-section" id="doctors">
         <h2>Врачи</h2><p class="fine">Неврологи из нашего каталога. Это не полный список клиники.</p>
         {people.length>0?<div class="doctor-grid">{people.map(d=><article class="doctor-card" id={`vrach-${d.id}`}>
           <p class="side-line"><Stethoscope size={17} aria-hidden="true"/> Врач-невролог</p><h3>{d.name}</h3>
           <p class="fine">{d.address||'Адрес приёма уточняйте в клинике.'}</p>
+          {d.source&&<p><a href={d.source} rel="nofollow">Профиль врача на сайте клиники</a></p>}
         </article>)}</div>:<p class="fine">Карточки специалистов пока не добавлены.</p>}
 
       </section>
@@ -67,7 +93,7 @@ const priceRows=[
       <section class="side-section"><p class="side-line"><MapPin size={18} aria-hidden="true"/>Филиалы в Саратове</p>
         {profile.branches.map(b=><p class="fine">{b.address}</p>)}
       </section>
-      <section class="side-section"><p class="side-line"><Building2 size={18} aria-hidden="true"/>Сравнение клиник</p><p><a href="/saratov/#best-prices">Лучшие базовые цены</a></p><p><a href="/saratov/">Все клиники в таблице</a></p></section>
+      <section class="side-section"><p class="side-line"><Building2 size={18} aria-hidden="true"/>Сравнение клиник</p><p><a href="/saratov/ceny/#price-facts-title">Сколько стоит приём невролога в Саратове</a></p><p><a href="/saratov/">Все клиники в таблице</a></p></section>
     </aside>
   </div>
 </Base>

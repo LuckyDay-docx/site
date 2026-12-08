@@ -1,0 +1,76 @@
+{
+  "city": "moskva",
+  "slug": "priem-nevrolog",
+  "title": "Приём невролога в Москве — сравнение цен",
+  "label": "Приём невролога",
+  "category": "Неврология",
+  "description": "Сколько стоит очный приём невролога в Москве? Сравните цены для взрослых, условия приёма и дату последней проверки.",
+  "checked": "2026-12-08",
+  "scope": "Сравниваем цены на первичный и повторный очный приём невролога у взрослых в Москве.",
+  "exclusions": "Детский приём, консультации на дому и онлайн, обследования и процедуры оплачиваются по отдельным тарифам.",
+  "columns": [
+    {
+      "id": "first",
+      "label": "Первичный очный приём",
+      "unit": "за консультацию"
+    },
+    {
+      "id": "follow",
+      "label": "Повторный очный приём",
+      "unit": "за консультацию"
+    }
+  ],
+  "defaultColumn": "first",
+  "rows": [
+    {
+      "id": "kdc4",
+      "name": "Клинико-диагностический центр № 4",
+      "address": "ул. Крылатские Холмы, 3",
+      "source": "https://kdc4.mos.ru/paidservices/price-list/",
+      "sourceLabel": "Клинико-диагностический центр № 4 — раздел цен на сайте клиники",
+      "prices": {
+        "first": {
+          "amount": 3000,
+          "kind": "standard"
+        },
+        "follow": {
+          "amount": 2500,
+          "kind": "standard"
+        }
+      }
+    },
+    {
+      "id": "major",
+      "name": "Major Clinic",
+      "address": "ул. Болотниковская, 53, корп. 3",
+      "source": "https://www.major-clinic.ru/departments/nevrologia/",
+      "sourceLabel": "Major Clinic — раздел цен на сайте клиники",
+      "prices": {
+        "first": {
+          "amount": 5400,
+          "kind": "standard"
+        },
+        "follow": null
+      },
+      "note": "Для первичного приёма взята цена с официальной страницы направления. Сопоставимая цена повторного приёма на этой странице не указана."
+    },
+    {
+      "id": "gms",
+      "name": "GMS Clinic",
+      "address": "несколько филиалов в Москве",
+      "source": "https://www.gmsclinic.ru/pricelist",
+      "sourceLabel": "GMS Clinic — раздел цен на сайте клиники",
+      "prices": {
+        "first": {
+          "amount": 11900,
+          "kind": "standard"
+        },
+        "follow": {
+          "amount": 9900,
+          "kind": "standard"
+        }
+      },
+      "note": "Адрес приёма уточняйте при записи."
+    }
+  ]
+}

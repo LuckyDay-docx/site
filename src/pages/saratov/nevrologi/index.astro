@@ -3,10 +3,28 @@ import Base from '../../../layouts/Base.astro';
 import { Stethoscope } from '@lucide/astro';
 import PageIntro from '../../../components/PageIntro.astro';
 import {clinics,doctors,getClinic,checked,checkedLabel} from '../../../data/directory';
+import { clinicIdentity } from '../../../data/search-schema';
 import { clinicPath, clinicProfilePath } from '../../../data/profiles';
-const schema = {'@type':'ItemList',name:'Неврологи в Саратове',itemListOrder:'https://schema.org/ItemListOrderUnordered',itemListElement:doctors.map(d=>({'@type':'Person',name:d.name,jobTitle:'Врач-невролог'}))};
+const schema = {
+  '@type':'ItemList',
+  name:'Неврологи в Саратове',
+  itemListOrder:'https://schema.org/ItemListOrderUnordered',
+  numberOfItems:doctors.length,
+  itemListElement:doctors.map(doctor=>{
+    const clinic=clinicIdentity(doctor.clinic,Astro.site);
+    const hasProfile=clinicPath(doctor.clinic)===clinicProfilePath(doctor.clinic);
+    return {
+      '@type':'Person',
+      '@id':(hasProfile?clinic.url:(Astro.site?new URL(Astro.url.pathname,Astro.site).href:Astro.url.pathname))+'#vrach-'+doctor.id,
+      name:doctor.name,
+      jobTitle:'Врач-невролог',
+      affiliation:{'@type':'MedicalOrganization','@id':clinic['@id'],name:getClinic(doctor.clinic).name},
+      ...(doctor.address?{workLocation:{'@type':'Place',address:{'@type':'PostalAddress',addressLocality:'Саратов',streetAddress:doctor.address}}}:{}),
+    };
+  }),
+};
 ---
-<Base schema={schema}>
+<Base mainEntity={schema}>
 <PageIntro title="Неврологи Саратова" lead="Ищите по фамилии или клинике. Список по алфавиту, без оценок и мест."/>
 <section class="wrap content-top" data-catalog>
   <div class="filters" data-controls hidden>
@@ -16,7 +34,7 @@ const schema = {'@type':'ItemList',name:'Неврологи в Саратове'
   </div>
   <p aria-live="polite" class="fine" data-count>В подборке: {doctors.length}. Сверено <time datetime={checked}>{checkedLabel}</time>.</p>
   <div class="grid thirds cards" data-results>
-  {doctors.map(d=>{const c=getClinic(d.clinic); return <article class="card doctor" data-doctor data-name={d.name} data-clinic-id={c.id}>
+  {doctors.map(d=>{const c=getClinic(d.clinic); return <article class="card doctor" id={`vrach-${d.id}`} data-doctor data-name={d.name} data-clinic-id={c.id}>
     <p class="kicker"><Stethoscope size={16} aria-hidden="true"/>Врач-невролог</p><h2>{d.name}</h2><p class="clinic-name">{clinicPath(c.id)===clinicProfilePath(c.id)?<a href={clinicPath(c.id)}>{c.name}</a>:c.name}</p><p>{d.address || 'Филиал не подтверждён'}</p><a class="text-link" href={'/saratov/#'+c.id}>Прайс клиники</a>
   </article>;})}
   </div>

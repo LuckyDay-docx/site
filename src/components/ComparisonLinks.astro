@@ -1,10 +1,12 @@
 ---
 import { comparisons, comparisonPath } from '../data/comparisons';
-interface Props { exclude?:string }
-const items=comparisons.filter(item=>item.slug!==Astro.props.exclude);
+import {comparisonCity,defaultCity,getCity,type CityId} from '../data/cities';
+interface Props { exclude?:string; clinicId?:string; city?:CityId; heading?:string }
+const {exclude,clinicId,city=defaultCity.id,heading}=Astro.props;
+const items=comparisons.filter(item=>comparisonCity(item).id===city&&item.slug!==exclude&&(!clinicId||item.rows.some(row=>row.clinicId===clinicId)));
 ---
 {items.length>0&&<section class="comparison-links" aria-labelledby="comparison-links-title">
-  <h2 id="comparison-links-title">Другие сравнения в Саратове</h2>
-  <ul>{items.map(item=><li><a href={comparisonPath(item.slug)}>{item.label} — сравнение цен</a></li>)}</ul>
+  <h2 id="comparison-links-title">{heading??(clinicId?'Услуги клиники в сравнении цен':'Другие сравнения '+getCity(city).location)}</h2>
+  <ul>{items.map(item=><li><a href={comparisonPath(item)}>{item.label} — сравнение цен</a></li>)}</ul>
 </section>}
 

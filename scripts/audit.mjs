@@ -2,7 +2,8 @@
 import fs from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { parse } from 'parse5';
-import { clinics } from '../src/data/directory.ts';
+import { doctors, getClinic } from '../src/data/directory.ts';
+import {comparisonPath} from '../src/data/cities.ts';
 
 const release = JSON.parse(await fs.readFile('release.json','utf8'));
 const root = 'dist';
@@ -24,17 +25,16 @@ for (const file of all.filter(p=>verificationFile.test(p))) {
 }
 const comparisonFolder='src/data/comparisons';
 const comparisons=(await Promise.all((await fs.readdir(comparisonFolder)).filter(file=>file.endsWith('.json')).map(async file=>JSON.parse(await fs.readFile(join(comparisonFolder,file),'utf8'))))).filter(d=>!d.draft);
-const comparisonByPath=new Map(comparisons.map(d=>['/saratov/sravnenie/'+d.slug+'/',d]));
+const comparisonByPath=new Map(comparisons.map(d=>[comparisonPath(d),d]));
 for(const path of comparisonByPath.keys()) if(!pages.includes(path.slice(1)+'index.html')) errors.push(path+': comparison missing');
 const profiles=JSON.parse(await fs.readFile('src/data/clinic-profiles.json','utf8'));
 const serviceReviews=JSON.parse(await fs.readFile('src/data/service-review-data.json','utf8'));
 const profilesByPath=new Map(profiles.map(p=>['/saratov/kliniki/'+p.id+'/',p]));
-const clinicSources = clinics.map(c=>c.source);
 const sourceLinksByPath = new Map([
-  ['/saratov/',clinicSources],
-  ['/saratov/ceny/',clinicSources],
-  ...[...profilesByPath].map(([path,profile])=>[path,profile.sources.map(source=>source.url)]),
-  ...[...comparisonByPath].map(([path,comparison])=>[path,comparison.rows.map(row=>row.source)]),
+  ...[...profilesByPath].map(([path,profile])=>[
+    path,[getClinic(profile.id).source,...profile.sources.map(source=>source.url),
+      ...doctors.filter(doctor=>doctor.clinic===profile.id&&doctor.source).map(doctor=>doctor.source)],
+  ]),
 ]);
 for(const p of profiles) if(!/^\d{7,18}$/.test(p.reviews.id)||!/^[a-z0-9_]+$/.test(p.reviews.slug)) throw new Error('Invalid approved Yandex profile '+p.id);
 for(const [path,p] of profilesByPath) if(!pages.includes(path.slice(1)+'index.html')) errors.push(path+': profile missing');

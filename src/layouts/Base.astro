@@ -2,16 +2,26 @@
 import '../styles/site.css';
 import { MapPin } from '@lucide/astro';
 import release from '../../release.json';
-import { pageSeo, breadcrumbs, siteName } from '../data/seo';
-interface Props { schema?: Record<string, unknown>; noindex?: boolean; section?: string }
-const { schema, noindex = false, section = '' } = Astro.props;
+import {cities,cityPath,comparisonCity,comparisonPath,defaultCity} from '../data/cities';
+import {comparisons} from '../data/comparisons';
+import { pageSeo, pageLastmod, breadcrumbs, siteName } from '../data/seo';
+interface Props { schema?: Record<string, unknown> | Record<string, unknown>[]; mainEntity?: Record<string, unknown>; noindex?: boolean; section?: string }
+const { schema, mainEntity, noindex = false, section = '' } = Astro.props;
 const path = Astro.url.pathname;
 const page = pageSeo(path,noindex);
 const absolute = (p:string) => new URL(p,release.site).href;
 const canonical = release.public && !noindex ? absolute(path) : null;
 const title = page.title + (path==='/' ? '' : ' | '+siteName);
 const description = page.description;
-const links = [['/saratov/','Клиники'],['/saratov/servis/','Сервис по отзывам'],['/spravochnik/','Справочник']];
+const modified = pageLastmod(page);
+const entity = mainEntity && {'@id':(canonical??'')+'#main-entity',...mainEntity};
+const city=cities.find(c=>path.startsWith(cityPath(c.id)));
+const localLinks=city&&city.id!==defaultCity.id
+  ? comparisons.filter(d=>comparisonCity(d).id===city.id).map(d=>[comparisonPath(d),({'Неврология':'Невролог','Травматология и ортопедия':'Травматолог'} as Record<string,string>)[d.category]??d.label])
+  : [['/saratov/servis/','Сервис по отзывам']];
+const links=city
+  ? [[cityPath(city.id),'Клиники'],...localLinks,['/spravochnik/','Справочник']]
+  : [['/#cities','Города'],['/spravochnik/','Справочник']];
 const crumbs = noindex ? [] : breadcrumbs(path,page);
 const active = section || path;
 const prefix = release.public ? absolute('/') : '';
@@ -20,11 +30,12 @@ const graph:Record<string,unknown>[] = [
 ];
 if(release.public) graph.push({'@type':'Organization','@id':prefix+'#publisher',name:release.publisher,url:absolute('/')});
 if(!noindex) {
-  graph.push({'@type':page.type==='CollectionPage'?'CollectionPage':'WebPage',name:page.title,description,inLanguage:'ru',isPartOf:{'@id':prefix+'#website'},...(canonical?{'@id':canonical+'#page',url:canonical}:{})});
+  graph.push({'@type':page.type==='CollectionPage'?'CollectionPage':'WebPage',name:page.title,description,inLanguage:'ru',isPartOf:{'@id':prefix+'#website'},...(modified?{dateModified:modified}:{}),...(entity?{mainEntity:{'@id':entity['@id']}}:{}),...(canonical?{'@id':canonical+'#page',url:canonical}:{})});
   if(crumbs.length && canonical) graph.push({'@type':'BreadcrumbList',itemListElement:crumbs.map((c,i)=>({'@type':'ListItem',position:i+1,name:c.name,item:absolute(c.path)}))});
-  if(page.type==='Article') graph.push({'@type':'Article',headline:page.title,description,inLanguage:'ru',...(canonical?{mainEntityOfPage:canonical,author:{'@id':prefix+'#publisher'},image:absolute('/share.png')}:{})});
+  if(page.type==='Article') graph.push({'@type':'Article',headline:page.title,description,inLanguage:'ru',...(modified?{dateModified:modified}:{}),...(canonical?{mainEntityOfPage:canonical,author:{'@id':prefix+'#publisher'},image:absolute('/share.png')}:{})});
   if(page.faq) graph.push({'@type':'FAQPage',...(canonical?{'@id':canonical+'#faq',isPartOf:{'@id':canonical+'#page'}}:{}),mainEntity:page.faq.map(q=>({'@type':'Question',name:q.question,acceptedAnswer:{'@type':'Answer',text:q.answer}}))});
-  if(schema) graph.push(schema);
+  if(entity) graph.push(entity);
+  if(schema) graph.push(...(Array.isArray(schema) ? schema : [schema]));
 }
 const json=JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c');
 ---
@@ -45,7 +56,7 @@ const json=JSON.stringify({'@context':'https://schema.org','@graph':graph}).repl
   <a class="skip" href="#main">К содержанию</a>
   <header class="top"><div class="wrap top-inner">
     <a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt=""/><span>Сравни клиники</span></a>
-    <a class="city-link" href="/saratov/"><MapPin size={16} aria-hidden="true"/>Саратов</a>
+    {city&&<a class="city-link" href="/#cities"><MapPin size={16} aria-hidden="true"/><span>{city.name}</span></a>}
   </div>
   <div class="nav-line"><nav class="wrap tabs" aria-label="Основное меню">{links.map(([href,label]) => <a href={href} aria-current={active === href || (href==='/spravochnik/' && path.startsWith(href)) ? 'page' : undefined}>{label}</a>)}</nav></div>
   </header>

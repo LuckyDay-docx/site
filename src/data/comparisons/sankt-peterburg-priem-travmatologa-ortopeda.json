@@ -1,0 +1,62 @@
+{
+  "city": "sankt-peterburg",
+  "slug": "priem-travmatologa-ortopeda",
+  "title": "Первичный приём травматолога-ортопеда в Санкт-Петербурге — сравнение цен",
+  "label": "Первичный приём травматолога-ортопеда",
+  "category": "Травматология и ортопедия",
+  "description": "Сколько стоит очный приём травматолога-ортопеда в Санкт-Петербурге? Сравните цены для взрослых, условия приёма и дату последней проверки.",
+  "checked": "2026-12-08",
+  "scope": "Сравниваем цены на первичный очный приём травматолога-ортопеда у взрослых в Санкт-Петербурге.",
+  "exclusions": "Детский приём, консультации на дому и онлайн, обследования и процедуры оплачиваются по отдельным тарифам.",
+  "columns": [
+    {
+      "id": "first",
+      "label": "Первичный очный приём",
+      "unit": "за консультацию"
+    }
+  ],
+  "defaultColumn": "first",
+  "rows": [
+    {
+      "id": "spbpmc",
+      "name": "КДЦ с поликлиникой Управления делами Президента РФ",
+      "address": "Морской проспект, 3",
+      "source": "https://www.spbpmc.ru/departments/directions/preyskurant-travmatologiya-i-ortopediya/",
+      "sourceLabel": "КДЦ с поликлиникой — прейскурант",
+      "prices": {
+        "first": {
+          "amount": 2900,
+          "kind": "standard"
+        }
+      }
+    },
+    {
+      "id": "medswiss",
+      "name": "MedSwiss",
+      "address": "несколько филиалов в Санкт-Петербурге",
+      "source": "https://medswiss-spb.ru/services/vzrosloe-otdelenie/travmatolog/",
+      "sourceLabel": "MedSwiss — раздел цен на сайте клиники",
+      "prices": {
+        "first": {
+          "amount": 2940,
+          "kind": "standard"
+        }
+      },
+      "note": "Цена из строки первичного очного приёма ниже на странице."
+    },
+    {
+      "id": "smart",
+      "name": "Смарт Клиник",
+      "address": "наб. Обводного канала, 108А; наб. Чёрной речки, 2",
+      "source": "https://smartclinicspb.ru/czeny/",
+      "sourceLabel": "Смарт Клиник — раздел цен на сайте клиники",
+      "prices": {
+        "first": {
+          "amount": 4000,
+          "kind": "standard"
+        }
+      },
+      "note": "Цены у отдельных специалистов и на внеплановый приём приводятся отдельно."
+    }
+  ]
+}
