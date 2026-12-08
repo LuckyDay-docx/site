@@ -11,8 +11,16 @@ async function tree(path) {
   return (await Promise.all((await fs.readdir(path,{withFileTypes:true})).map(d=>d.isDirectory()?tree(join(path,d.name)):join(path,d.name)))).flat();
 }
 const all = (await tree(root)).map(p=>relative(root,p).replaceAll('\\','/'));
-const pages = all.filter(p=>p.endsWith('.html'));
+const verificationFile = /^(?:google[0-9a-f]+|yandex_[0-9a-f]+)\.html$/;
+const pages = all.filter(p=>p.endsWith('.html')&&!verificationFile.test(p));
 const errors = [], titleSet = new Set(), descriptions = new Set(), targets = new Map(), referenced = [];
+for (const file of all.filter(p=>verificationFile.test(p))) {
+  const text = (await fs.readFile(join(root,file),'utf8')).trim();
+  const valid = file.startsWith('google')
+    ? text === 'google-site-verification: '+file
+    : text.match(/^<html>\s*<head>\s*<meta\s+http-equiv="Content-Type"\s+content="text\/html; charset=UTF-8"\s*\/?>\s*<\/head>\s*<body>Verification: ([0-9a-f]+)<\/body>\s*<\/html>$/i)?.[1] === file.slice('yandex_'.length,-'.html'.length);
+  if (!valid) errors.push(file+': invalid site verification file');
+}
 const comparisonFolder='src/data/comparisons';
 const comparisons=(await Promise.all((await fs.readdir(comparisonFolder)).filter(file=>file.endsWith('.json')).map(async file=>JSON.parse(await fs.readFile(join(comparisonFolder,file),'utf8'))))).filter(d=>!d.draft);
 const comparisonByPath=new Map(comparisons.map(d=>['/saratov/sravnenie/'+d.slug+'/',d]));
