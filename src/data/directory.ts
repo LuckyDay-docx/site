@@ -1,6 +1,8 @@
 import type { PriceMode } from './price-order';
 export const checked = '2026-12-06';
 export const checkedLabel = '6 декабря 2026';
+export const pricesChecked = '2026-12-08';
+export const pricesCheckedLabel = '8 декабря 2026';
 export type Clinic = {id:string; name:string; address:string; first:number|null; follow:number|null; note:string; source:string; label:string; kind?:'other'; firstPromo?:{price:number; terms:string}};
 export const clinics: Clinic[] = [
   {id:'alfa',name:'Альфа-Центр Здоровья',address:'просп. Петра Столыпина, 15/1',first:2785,follow:2785,note:'Базовые строки прайса. Тариф приёма ведущего невролога указан отдельно и не подменяет базовую строку.',source:'https://saratov.alfazdrav.ru/uslugi/nevrolog/',label:'Раздел «Невролог», цены на услуги'},

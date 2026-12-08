@@ -31,7 +31,7 @@ const checkedLabel=comparisonDate(d.checked);
         <th scope="row">
           {row.clinicId&&clinicProfiles.some(p=>p.id===row.clinicId)?<a href={clinicProfilePath(row.clinicId)}>{row.name}</a>:row.name}
           <span class="service-address">{row.address}</span>
-          <details class="service-source"><summary>Условия и источник</summary><p>{row.sourceLabel}. <time datetime={d.checked}>{checkedLabel}</time>.</p>{row.note&&<p>{row.note}</p>}</details>
+          <details class="service-source"><summary>Условия и источник</summary><p><a href={row.source} rel="nofollow">{row.sourceLabel}</a>. <time datetime={d.checked}>{checkedLabel}</time>.</p>{row.note&&<p>{row.note}</p>}</details>
         </th>
         {d.columns.map(c=>{const quote=row.prices[c.id];return <td data-service-column={c.id} data-amount={quote?.amount}>
           {quote?<><strong class="money">{rub(quote.amount)}</strong>{quote.kind==='promo'&&<span class="promo-label">Акция</span>}{quote.note&&<span class="service-address">{quote.note}</span>}</>:<span class="fine">Нет подтверждённой цены</span>}

@@ -1,10 +1,10 @@
 {
-  "public": false,
+  "public": true,
   "site": "https://sravni-kliniki.ru/",
-  "publisher": "",
-  "email": "",
-  "dataReviewed": false,
-  "conflictReviewed": false,
-  "disclosure": "",
-  "catalogLastmod": ""
+  "publisher": "Владимир",
+  "email": "crashmega.hi@gmail.com",
+  "dataReviewed": true,
+  "conflictReviewed": true,
+  "disclosure": "Связь проекта с сетью «Блокада Боли» раскрывается на страницах сравнений. Оплата за место в сравнении не предусмотрена.",
+  "catalogLastmod": "2026-12-08"
 }

@@ -2,6 +2,7 @@
 import fs from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { parse } from 'parse5';
+import { clinics } from '../src/data/directory.ts';
 
 const release = JSON.parse(await fs.readFile('release.json','utf8'));
 const root = 'dist';
@@ -28,6 +29,13 @@ for(const path of comparisonByPath.keys()) if(!pages.includes(path.slice(1)+'ind
 const profiles=JSON.parse(await fs.readFile('src/data/clinic-profiles.json','utf8'));
 const serviceReviews=JSON.parse(await fs.readFile('src/data/service-review-data.json','utf8'));
 const profilesByPath=new Map(profiles.map(p=>['/saratov/kliniki/'+p.id+'/',p]));
+const clinicSources = clinics.map(c=>c.source);
+const sourceLinksByPath = new Map([
+  ['/saratov/',clinicSources],
+  ['/saratov/ceny/',clinicSources],
+  ...[...profilesByPath].map(([path,profile])=>[path,profile.sources.map(source=>source.url)]),
+  ...[...comparisonByPath].map(([path,comparison])=>[path,comparison.rows.map(row=>row.source)]),
+]);
 for(const p of profiles) if(!/^\d{7,18}$/.test(p.reviews.id)||!/^[a-z0-9_]+$/.test(p.reviews.slug)) throw new Error('Invalid approved Yandex profile '+p.id);
 for(const [path,p] of profilesByPath) if(!pages.includes(path.slice(1)+'index.html')) errors.push(path+': profile missing');
 const pathFor=(file)=>file==='index.html'?'/':('/'+file.replace(/index\.html$/,''));
@@ -35,7 +43,7 @@ const attrs = n => Object.fromEntries((n.attrs || []).map(x=>[x.name,x.value]));
 function* walk(n) { yield n; for (const c of n.childNodes || []) yield* walk(c); }
 const content = n=> n.value ?? (n.childNodes || []).map(content).join('');
 const block = /(?:blocadaboli\.ru|alfazdrav\.ru|fomin-clinic\.ru|medguard\.ru|omegaclinic\.ru|palladium-udm\.ru|medprofsar\.ru|sovamed\.ru|klinika-exkluziv\.ru)/i;
-for (const file of all.filter(f=>/\.(?:html|css|js|json|txt|xml|svg)$/.test(f))) {
+for (const file of all.filter(f=>!pages.includes(f)&&/\.(?:html|css|js|json|txt|xml|svg)$/.test(f))) {
   if (block.test(await fs.readFile(join(root,file),'utf8'))) errors.push(file+': commercial domain in output');
 }
 function verifyFaq(nodes,graph,path){
@@ -50,7 +58,25 @@ function verifyFaq(nodes,graph,path){
 }
 for (const file of pages) {
   const page = pathFor(file);
-  const nodes=[...walk(parse(await fs.readFile(join(root,file),'utf8')))];
+  const html=await fs.readFile(join(root,file),'utf8');
+  const nodes=[...walk(parse(html,{sourceCodeLocationInfo:true}))];
+  const allowedSources=new Set(sourceLinksByPath.get(page));
+  const sourcesFound=new Set();
+  const sourceAttributes=[];
+  for(const node of nodes) {
+    if(node.tagName!=='a') continue;
+    const {href,rel}=attrs(node);
+    if(!allowedSources.has(href)) continue;
+    sourcesFound.add(href);
+    if(!rel?.split(/\s+/).includes('nofollow')) errors.push(page+': missing nofollow on source '+href);
+    sourceAttributes.push(node.sourceCodeLocation.attrs.href);
+  }
+  for(const source of allowedSources) if(!sourcesFound.has(source)) errors.push(page+': missing source link '+source);
+  let htmlWithoutSources=html;
+  for(const {startOffset,endOffset} of sourceAttributes.sort((a,b)=>b.startOffset-a.startOffset)) {
+    htmlWithoutSources=htmlWithoutSources.slice(0,startOffset)+htmlWithoutSources.slice(endOffset);
+  }
+  if(block.test(htmlWithoutSources)) errors.push(page+': commercial domain outside a source link');
   const ids = nodes.map(n=>attrs(n).id).filter(Boolean);
   targets.set(page,new Set(ids));
   if(ids.length !== new Set(ids).size) errors.push(page+': duplicate id');
@@ -85,7 +111,7 @@ for (const file of pages) {
     for(const k of ['href','src','action','poster']) {
       const val=a[k]; if(val===undefined) continue;
       if(n.tagName==='a'&&k==='href'&&(reviewSources.includes(val)||allowedReviews===val)&&!a.rel?.split(/\s+/).includes('nofollow')) errors.push(page+': missing nofollow on review link');
-      if(n.tagName==='a'&&k==='href'&&(val===official || reviewSources.includes(val) || (allowedReviews&&val===allowedReviews) || release.public && val==='mailto:'+release.email)) continue;
+      if(n.tagName==='a'&&k==='href'&&(val===official || allowedSources.has(val) || reviewSources.includes(val) || (allowedReviews&&val===allowedReviews) || release.public && val==='mailto:'+release.email)) continue;
       let url;
       try{url=new URL(val,new URL(page,base));}catch{errors.push(page+': malformed '+val);continue;}
       if(url.origin!==base.origin) {errors.push(page+': external '+val); continue;}

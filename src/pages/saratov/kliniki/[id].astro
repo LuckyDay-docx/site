@@ -5,7 +5,7 @@ import ServiceReviewResult from '../../../components/ServiceReviewResult.astro';
 import {serviceBranches} from '../../../data/service-reviews';
 import YandexReviews from '../../../components/YandexReviews.astro';
 import { clinicProfiles, type Profile } from '../../../data/profiles';
-import { checked, checkedLabel, clinicDisclosure, doctors, getClinic, rub } from '../../../data/directory';
+import { checked, checkedLabel, pricesChecked, pricesCheckedLabel, clinicDisclosure, doctors, getClinic, rub } from '../../../data/directory';
 import { MapPin, Stethoscope, Building2 } from '@lucide/astro';
 export function getStaticPaths(){ return clinicProfiles.map(profile=>({params:{id:profile.id},props:{profile}})); }
 interface Props { profile:Profile }
@@ -41,7 +41,7 @@ const priceRows=[
       </section>
       <section class="profile-section" id="price">
         <h2>Услуги и цены</h2>
-        <p class="fine">По открытому прайсу на <time datetime={checked}>{checkedLabel}</time>. Подборка услуг не заменяет полный прайс.</p>
+        <p class="fine">По открытому прайсу на <time datetime={pricesChecked}>{pricesCheckedLabel}</time>. Подборка услуг не заменяет полный прайс.</p>
         <div class="comparison profile-tariffs"><table>
           <caption class="sr-only">Цены и условия услуг клиники</caption>
           <thead><tr><th scope="col">Услуга</th><th scope="col">Цена</th></tr></thead>
@@ -57,9 +57,9 @@ const priceRows=[
         </article>)}</div>:<p class="fine">Карточки специалистов пока не добавлены.</p>}
 
       </section>
-      {serviceBranch&&<section class="profile-section" id="service-review"><h2>Сервис по отзывам пациентов</h2><p class="fine">Запись и обслуживание в филиале: {serviceBranch.address}. Не оценка лечения.</p><ServiceReviewResult branch={serviceBranch}/><p><a href="/saratov/servis/">Сравнить филиалы и посмотреть источники</a></p></section>}
+      {serviceBranch&&<section class="profile-section" id="service-review"><h2>Сервис по отзывам пациентов</h2><p class="fine">Запись и обслуживание в филиале: {serviceBranch.address}. Не оценка лечения.</p><ServiceReviewResult branch={serviceBranch}/><p><a href="/saratov/servis/">Посмотреть отзывы по филиалам</a></p></section>}
       <YandexReviews profile={profile} clinic={clinic.name}/>
-      <section class="profile-section" id="sources"><h2>Источники</h2><ul class="profile-sources">{profile.sources.map(s=><li>{s.label}</li>)}</ul>
+      <section class="profile-section" id="sources"><h2>Источники</h2><ul class="profile-sources">{profile.sources.map(s=><li><a href={s.url} rel="nofollow">{s.label}</a></li>)}</ul>
         <p class="fine">Дата просмотра: <time datetime={checked}>{checkedLabel}</time>. <a href="/metodika/">Методика сравнения</a>.</p>
       </section>
     </div>

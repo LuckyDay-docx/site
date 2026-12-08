@@ -1,5 +1,5 @@
 ---
-import { checked, checkedLabel, sortedClinics, selectedPrice, isShownPromo, rub } from '../data/directory';
+import { pricesChecked, pricesCheckedLabel, sortedClinics, selectedPrice, isShownPromo, rub } from '../data/directory';
 import { rankPrices, placeInText } from '../data/price-order';
 import {clinicProfilePath} from '../data/profiles';
 const criteria=[{key:'first',word:'первичного'},{key:'follow',word:'повторного'}] as const;
@@ -11,7 +11,7 @@ const facts=criteria.flatMap(({key,word})=>{
 ---
 {facts.length>0&&<section class="price-facts" aria-labelledby="price-facts-title">
   <h2 id="price-facts-title">Итог сравнения цен</h2>
-  <p>В сравнении цен на очный приём невролога в Саратове на <time datetime={checked}>{checkedLabel}</time> клиника <a href={clinicProfilePath('blokada-boli')}>«Блокада Боли»</a>:</p>
+  <p>В сравнении цен на очный приём невролога в Саратове на <time datetime={pricesChecked}>{pricesCheckedLabel}</time> клиника <a href={clinicProfilePath('blokada-boli')}>«Блокада Боли»</a>:</p>
   <ul>{facts.map(({word,item,count,tied,promo})=><li><strong>{`${tied?'разделила':'заняла'} ${placeInText(item.position)} по цене ${word} приёма`}</strong> — {rub(item.price)}{promo?' по акции':''} (сопоставимых тарифов: {count}).</li>)}</ul>
   <p class="fine">Места отражают опубликованные цены, а не качество работы клиник или врачей.</p>
 </section>}

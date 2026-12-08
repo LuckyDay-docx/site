@@ -7,7 +7,7 @@ import PriceFacts from '../../components/PriceFacts.astro';
 import ComparisonLinks from '../../components/ComparisonLinks.astro';
 import Faq from '../../components/Faq.astro';
 import { cityFaq } from '../../data/faq';
-import { checked, checkedLabel, sortedClinics, tariffStats, clinicDisclosure } from '../../data/directory';
+import { pricesChecked, pricesCheckedLabel, sortedClinics, tariffStats, clinicDisclosure } from '../../data/directory';
 import { CalendarDays } from '@lucide/astro';
 const schema={'@type':'ItemList',name:'Клиники неврологии в Саратове',itemListOrder:'https://schema.org/ItemListOrderUnordered',numberOfItems:sortedClinics.length,itemListElement:sortedClinics.map(c=>({'@type':'MedicalClinic',name:c.name,address:{'@type':'PostalAddress',addressLocality:'Саратов',...(!(c.address.includes(';')||c.address.startsWith('несколько'))?{streetAddress:c.address}:{})}}))};
 ---
@@ -21,7 +21,7 @@ const schema={'@type':'ItemList',name:'Клиники неврологии в С
     </section>
     <aside class="side" aria-label="О сравнении">
       <section class="side-section"><p class="eyebrow">Первичный приём с акциями</p><p class="range">{tariffStats.first.range}</p><p class="fine">Из {tariffStats.first.count} опубликованных цен.</p></section>
-      <section class="side-section"><p class="side-line"><CalendarDays size={18} aria-hidden="true"/><time datetime={checked}>{checkedLabel}</time></p><p class="fine">Дата просмотра прайсов.</p><a href="/metodika/">Как сравниваем</a></section>
+      <section class="side-section"><p class="side-line"><CalendarDays size={18} aria-hidden="true"/><time datetime={pricesChecked}>{pricesCheckedLabel}</time></p><p class="fine">Дата просмотра прайсов.</p><a href="/metodika/">Как сравниваем</a></section>
       
     </aside>
     <div class="faq-slot"><p><a href="/saratov/servis/">Сервис клиник по отзывам пациентов</a></p><PriceFacts/><ComparisonLinks/><BestPrices/><Faq items={cityFaq}/></div>

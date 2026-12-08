@@ -1,6 +1,6 @@
 import { comparisons, comparisonPath } from './comparisons';
 import { guides } from './guides';
-import { checked, getClinic } from './directory';
+import { checked, pricesChecked, getClinic } from './directory';
 import { clinicProfiles, clinicProfilePath } from './profiles';
 import { cityFaq, pricesFaq, type FaqEntry } from './faq';
 
@@ -11,10 +11,10 @@ const city = {name:'Саратов',path:'/saratov/'};
 const guidesRoot = {name:'Справочник',path:'/spravochnik/'};
 const pages = {
   '/': {title:'Сравни клиники — врачи и цены по городам',description:'Сравнение клиник по открытым прайсам: найдите нужного врача, проверьте адрес и стоимость первичного и повторного приёма. Первый город — Саратов.',label:'Главная',type:'CollectionPage'},
-  '/saratov/': {title:'Клиники неврологии в Саратове: сравнение врачей и цен',description:'Сравните клиники неврологии в Саратове по открытым тарифам на первичный и повторный приём. Врачи, адреса и примечания к ценам.',label:'Саратов',type:'CollectionPage',lastmod:checked,faq:cityFaq},
-  '/saratov/nevrologi/': {title:'Неврологи в Саратове — каталог врачей и клиник',description:'Найдите невролога в Саратове по фамилии и клинике. Адреса приёма и ссылки на сравнение тарифов клиник, без непроверенных оценок.',label:'Неврологи',parents:[city],type:'CollectionPage',lastmod:checked},
-  '/saratov/ceny/': {title:'Цены на приём невролога в Саратове — сравнение клиник',description:'Сравните цены на первичный и повторный приём невролога в Саратове: базовые тарифы клиник, адреса, условия и дата сверки.',label:'Цены на приём',parents:[city],type:'CollectionPage',lastmod:checked,faq:pricesFaq},
-  '/saratov/servis/': {title:'Сервис клиник Саратова по отзывам пациентов',description:'Отдельная оценка записи и обслуживания по отзывам о конкретных филиалах клиник Саратова. Методика, период и источники.',label:'Сервис по отзывам',parents:[city],type:'CollectionPage'},
+  '/saratov/': {title:'Клиники неврологии в Саратове: сравнение врачей и цен',description:'Сравните клиники неврологии в Саратове по открытым тарифам на первичный и повторный приём. Врачи, адреса и примечания к ценам.',label:'Саратов',type:'CollectionPage',lastmod:pricesChecked,faq:cityFaq},
+  '/saratov/nevrologi/': {title:'Неврологи в Саратове — каталог врачей и клиник',description:'Найдите невролога в Саратове по фамилии и клинике. Адреса приёма и ссылки на сравнение тарифов клиник, без непроверенных оценок.',label:'Неврологи',parents:[city],type:'CollectionPage',lastmod:checked,ownLastmod:true},
+  '/saratov/ceny/': {title:'Цены на приём невролога в Саратове — сравнение клиник',description:'Сравните цены на первичный и повторный приём невролога в Саратове: базовые тарифы клиник, адреса, условия и дата сверки.',label:'Цены на приём',parents:[city],type:'CollectionPage',lastmod:pricesChecked,faq:pricesFaq},
+  '/saratov/servis/': {title:'Сервис клиник Саратова по отзывам пациентов',description:'Отзывы о записи и обслуживании в конкретных филиалах клиник Саратова. Ссылки на Яндекс Карты и 2ГИС, правила оценки сервиса.',label:'Сервис по отзывам',parents:[city],type:'CollectionPage'},
   '/metodika/': {title:'Методика сравнения клиник и цен',description:'Как мы отбираем клиники и тарифы, что означают пропуски в таблице и почему место по цене не равно оценке лечения.',label:'Методика'},
   '/redakciya/': {title:'Редакция и исправления',description:'Кто отвечает за данные «Сравни клиники», как предложить исправление цены или адреса и как учитывается конфликт интересов.',label:'Редакция'},
   '/spravochnik/': {title:'Справочник пациента: цены, запись и адреса',description:'Практические инструкции: как сравнить клиники, уточнить цену и филиал, проверить лицензию и подготовиться к платному визиту.',label:'Справочник',type:'CollectionPage'},

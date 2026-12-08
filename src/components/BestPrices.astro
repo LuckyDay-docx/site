@@ -1,6 +1,6 @@
 ---
 import { ListOrdered } from '@lucide/astro';
-import { sortedClinics, selectedPrice, isShownPromo, checked, checkedLabel, rub } from '../data/directory';
+import { sortedClinics, selectedPrice, isShownPromo, pricesChecked, pricesCheckedLabel, rub } from '../data/directory';
 import { rankPrices } from '../data/price-order';
 import { clinicPath } from '../data/profiles';
 const criteria = [{key:'first',title:'Первичный приём с акциями'},{key:'follow',title:'Повторный приём'}] as const;
@@ -11,7 +11,7 @@ function rank(key:'first'|'follow'){
 ---
 <section class="best-prices" aria-labelledby="best-prices">
   <h2 id="best-prices"><ListOrdered size={21} aria-hidden="true"/> Лучшие цены в подборке</h2>
-  <p class="fine">Три самых низких уровня цены по каждому виду приёма на <time datetime={checked}>{checkedLabel}</time>. Одинаковая цена — одно место. Акции помечены; оценки и отзывы не влияют на порядок.</p>
+  <p class="fine">Три самых низких уровня цены по каждому виду приёма на <time datetime={pricesChecked}>{pricesCheckedLabel}</time>. Одинаковая цена — одно место. Акции помечены; оценки и отзывы не влияют на порядок.</p>
   <div class="best-grid">
     {criteria.map(({key,title})=>{const result=rank(key);return <div class="comparison mini-ranking"><table>
       <caption>{title}<span>В сравнении: {result.count}</span></caption>

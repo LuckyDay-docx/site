@@ -6,14 +6,15 @@ import {serviceBranches,servicePeriod,minimumServiceReviews,formatServiceScore} 
 import { clinicProfilePath } from '../../../data/profiles';
 import release from '../../../../release.json';
 import {serviceScore} from '../../../data/service-review-score.mjs';
+const hasCheckedSamples = serviceBranches.some(branch=>branch.stats!==null);
 const example=serviceScore([...Array(15).fill({sentiment:'positive'}),...Array(2).fill({sentiment:'mixed'}),...Array(3).fill({sentiment:'negative'})],20);
 ---
 <Base section="/saratov/">
-  <PageIntro title="Сервис клиник Саратова по отзывам" lead="Отдельная оценка записи и обслуживания. Она не показывает результат лечения и не влияет на рейтинг цен."/>
+  <PageIntro title="Сервис клиник Саратова по отзывам" lead="Отзывы о записи и обслуживании в конкретных филиалах клиник Саратова."/>
   <div class="wrap browse-layout">
     <section class="service-main" aria-labelledby="service-results">
-      <h2 id="service-results">Оценки филиалов</h2>
-      <p>Период: <time datetime={servicePeriod.from}>{servicePeriod.fromLabel}</time> — <time datetime={servicePeriod.to}>{servicePeriod.toLabel}</time>. Балл появляется после проверки обеих площадок, если набралось не менее {minimumServiceReviews} уникальных отзывов о сервисе.</p>
+      <h2 id="service-results">{hasCheckedSamples?'Оценки филиалов и источники':'Отзывы по филиалам'}</h2>
+      {hasCheckedSamples&&<p>Период: <time datetime={servicePeriod.from}>{servicePeriod.fromLabel}</time> — <time datetime={servicePeriod.to}>{servicePeriod.toLabel}</time>. Балл появляется после проверки обеих площадок, если набралось не менее {minimumServiceReviews} уникальных отзывов о сервисе.</p>}
       <div class="comparison service-list">
         {serviceBranches.map(branch=><article class="service-row">
           <div><h3><a href={clinicProfilePath(branch.id)+'#service-review'}>{branch.name}</a></h3><p class="fine">{branch.address}</p></div>
