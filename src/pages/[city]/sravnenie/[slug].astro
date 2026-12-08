@@ -50,7 +50,7 @@ const schema={
     <div class="service-main"><ServiceComparison comparison={comparison}/></div>
     <aside class="side" aria-label="О сравнении">
       <section class="side-section"><h2 class="side-line">Как читать цены</h2><p class="fine">Сравниваем опубликованные тарифы по одной и той же услуге. Выборка не охватывает все клиники города.</p><a href="/metodika/">О методике</a></section>
-      <section class="side-section"><p class="fine">Проект создаётся для продвижения сети «Блокада Боли». Для всех участников одинаковые правила отбора цен и сортировки. <a href="/redakciya/">О редакции</a></p><a href={cityPath(city.id)}>Все сравнения {city.location}</a></section>
+      <section class="side-section"><p class="fine">Проект создаётся для продвижения сети «Блокада Боли». Для всех участников одинаковые правила отбора цен и сортировки. <a href="/redakciya/">О редакции</a></p><a href={cityPath(city.id)}>Сравнение клиник {city.location}</a></section>
     </aside>
     <div class="faq-slot"><ComparisonLinks city={city.id} exclude={comparison.slug}/>{comparison.faq?.length&&<Faq items={comparison.faq}/>}</div>
   </div>

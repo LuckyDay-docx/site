@@ -9,14 +9,14 @@ import {neurologyPriceList} from '../../../data/search-schema';
 import {pricesFaq} from '../../../data/faq';
 ---
 <Base mainEntity={neurologyPriceList(Astro.site)}>
-<PageIntro title="Цены на приём невролога в Саратове" lead="Сравните цены на первичный и повторный очный приём, адреса клиник и условия акций."/>
+<PageIntro title="Цены на приём невролога в Саратове" lead="Сколько стоит консультация невролога в Саратове? Сравните цены на первый и повторный визиты для взрослых. Для первичного приёма можно посмотреть тарифы с акциями и обычные цены."/>
 <div class="wrap content-top">
   <div>
     <PriceFacts/>
     <PriceTable/>
     <p class="fine under-table">Откройте «Условия и дата проверки» у клиники для уточнений. Акции помечены. Переключите «Первичный: без акций», чтобы видеть и сравнивать только обычные цены.</p>
   </div>
-  <div class="faq-slot"><p><a href="/saratov/servis/">Сервис клиник по отзывам пациентов</a></p><ComparisonLinks/><Faq items={pricesFaq}/></div>
+  <div class="faq-slot"><p><a href="/spravochnik/pervichnyj-ili-povtornyj/">Чем первичный приём отличается от повторного</a></p><p><a href="/saratov/servis/">Сервис клиник по отзывам пациентов</a></p><ComparisonLinks/><Faq items={pricesFaq}/></div>
 </div>
 </Base>
 

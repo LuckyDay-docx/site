@@ -4,7 +4,7 @@ import PageIntro from '../../components/PageIntro.astro';
 import {guides} from '../../data/guides';
 ---
 <Base>
-<PageIntro title="Справочник пациента" lead="Как сверить цену и адрес, уточнить условия повторного визита и подготовиться к записи."/>
+<PageIntro title="Справочник пациента" lead="Как сравнить цены клиник, проверить медицинскую лицензию и узнать, что взять с собой на приём к врачу."/>
 <section class="wrap content-top grid thirds">{guides.map(g=><a class="card feature" href={'/spravochnik/'+g.slug+'/'}><p class="kicker">Перед визитом</p><h2>{g.title}</h2><p>{g.description}</p></a>)}</section>
 </Base>
 

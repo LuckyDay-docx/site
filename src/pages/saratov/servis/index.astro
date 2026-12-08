@@ -10,7 +10,7 @@ const hasCheckedSamples = serviceBranches.some(branch=>branch.stats!==null);
 const example=serviceScore([...Array(15).fill({sentiment:'positive'}),...Array(2).fill({sentiment:'mixed'}),...Array(3).fill({sentiment:'negative'})],20);
 ---
 <Base section="/saratov/">
-  <PageIntro title="Сервис клиник Саратова по отзывам" lead="Отзывы о записи и обслуживании в конкретных филиалах клиник Саратова."/>
+  <PageIntro title="Отзывы о сервисе в клиниках Саратова" lead="Если выбираете, где записаться к неврологу в Саратове, посмотрите, что пациенты пишут о записи, ожидании и обслуживании в конкретных филиалах."/>
   <div class="wrap browse-layout">
     <section class="service-main" aria-labelledby="service-results">
       <h2 id="service-results">{hasCheckedSamples?'Оценки филиалов и источники':'Отзывы по филиалам'}</h2>

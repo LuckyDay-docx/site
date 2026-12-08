@@ -29,7 +29,7 @@ const schema={
 };
 ---
 <Base mainEntity={schema}>
-  <PageIntro title={'Цены на приём '+city.location} lead="Сравните опубликованные тарифы на первичный очный приём для взрослых."/>
+  <PageIntro title={'Сравнение клиник '+city.location} lead="Выберите направление: неврология или травматология и ортопедия. В каждом сравнении есть цены на очный приём для взрослых, адреса клиник и дата проверки."/>
   <div class="wrap content-top">
     <div class="grid thirds cards">
       {summaries.map(({comparison,path,label,count,range})=><section class="card">

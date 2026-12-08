@@ -12,7 +12,7 @@ import { sortedClinics } from '../../data/directory';
 const priceList = neurologyPriceList(Astro.site);
 ---
 <Base mainEntity={priceList}>
-  <PageIntro title="Клиники неврологии в Саратове" lead={`Сравните ${sortedClinics.length} клиник с платным приёмом невролога в Саратове. В таблице — адреса и цены, в карточках клиник — врачи и условия приёма.`}/>
+  <PageIntro title="Клиники неврологии в Саратове" lead={`В подборке — ${sortedClinics.length} клиник Саратова с платным приёмом невролога. Сравните адреса и стоимость консультации, затем уточните в карточке, кто ведёт приём.`}/>
   <div class="wrap content-top">
     <div>
       <PriceFacts/>
@@ -21,7 +21,7 @@ const priceList = neurologyPriceList(Astro.site);
         <p class="fine under-table">По умолчанию сначала дешевле: учитываем опубликованные акции и отмечаем их. Чтобы сравнить обычные тарифы, выберите «Первичный: без акций».</p>
       </section>
     </div>
-    <div class="faq-slot"><p><a href="/saratov/servis/">Сервис клиник по отзывам пациентов</a></p><ComparisonLinks/><BestPrices/><Faq items={cityFaq}/></div>
+    <div class="faq-slot"><p>Уже выбрали врача? Откройте <a href="/saratov/nevrologi/">каталог неврологов Саратова</a>. Если выбираете по бюджету, посмотрите <a href="/saratov/ceny/">цены на первичный и повторный приём</a>.</p><p><a href="/saratov/servis/">Отзывы о записи и обслуживании в клиниках</a></p><ComparisonLinks/><BestPrices/><Faq items={cityFaq}/></div>
   </div>
 </Base>
 
